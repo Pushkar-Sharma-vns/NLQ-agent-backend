@@ -1,0 +1,1915 @@
+[
+  {
+    "id": "doc_transportdata_school_filter",
+    "text": "Business Logic: In the transportdata collection, the field 'school' contains values like 'KPS' or 'KWS'. Purpose: It identifies which school campus the bus route belongs to. Always use this field to scope queries to a specific school. Formatting: Filter as an exact string match, e.g., { school: 'KPS' } or { school: 'KWS' }.",
+    "metadata": {
+      "type": "doc",
+      "collection_name": "transportdata",
+      "target_fields": [
+        "school"
+      ],
+      "knowledge_type": "value_mapping"
+    }
+  },
+  {
+    "id": "doc_transportdata_date_format",
+    "text": "Business Logic: In the transportdata collection, the field 'date' contains values like '31-03-2024'. Purpose: It records the calendar date of the bus route operation. Formatting: The date is stored as a string in DD-MM-YYYY format. To filter by a specific date use exact string match: { date: '31-03-2024' }. To filter by month use \\$regex: { date: { \\$regex: '-03-2024\\$' } } for March 2024. To filter by year use \\$regex: { date: { \\$regex: '2024\\$' } }. Do NOT use JS regex literal syntax (/pattern/) \u2014 always use MongoDB \\$regex string syntax.",
+    "metadata": {
+      "type": "doc",
+      "collection_name": "transportdata",
+      "target_fields": [
+        "date"
+      ],
+      "knowledge_type": "date_format"
+    }
+  },
+  {
+    "id": "doc_transportdata_time_format",
+    "text": "Business Logic: In the transportdata collection, the fields 'inTime' and 'outTime' contain values like '07:25:00 AM' and '02:31:00 PM'. Purpose: They record the actual arrival and dispersal times of the bus at school. Formatting: Times are stored as 12-hour format strings (HH:MM:SS AM/PM). These are string fields and cannot be compared arithmetically; use exact or regex string filters.",
+    "metadata": {
+      "type": "doc",
+      "collection_name": "transportdata",
+      "target_fields": [
+        "inTime",
+        "outTime"
+      ],
+      "knowledge_type": "value_mapping"
+    }
+  },
+  {
+    "id": "doc_transportdata_status_fields",
+    "text": "Business Logic: In the transportdata collection, the fields 'inTimeDelay', 'dispersalLate', and 'arrivalAndDispersalLate' contain categorical values like 'On Time' or 'Late'. Purpose: They indicate whether the bus arrived, dispersed, or both on time or late on that date for that route. These are the primary KPI fields for transport punctuality analysis. Formatting: Filter as exact string match e.g., { inTimeDelay: 'Late' }. To count late routes, use $match + $count. To find routes that were late in both arrival and dispersal, filter { arrivalAndDispersalLate: 'Late' }.",
+    "metadata": {
+      "type": "doc",
+      "collection_name": "transportdata",
+      "target_fields": [
+        "inTimeDelay",
+        "dispersalLate",
+        "arrivalAndDispersalLate"
+      ],
+      "knowledge_type": "value_mapping"
+    }
+  },
+  {
+    "id": "doc_transportdata_wing_filter",
+    "text": "Business Logic: In the transportdata collection, the field 'wing' contains values like 'Senior'. Purpose: It categorizes the bus route by school wing/section (e.g., Senior, Junior, Middle, Foundation). Use this field to filter transport data for a specific school wing. Formatting: Exact string match e.g., { wing: 'Senior' }.",
+    "metadata": {
+      "type": "doc",
+      "collection_name": "transportdata",
+      "target_fields": [
+        "wing"
+      ],
+      "knowledge_type": "value_mapping"
+    }
+  },
+  {
+    "id": "doc_transportdata_route_and_bus",
+    "text": "Business Logic: In the transportdata collection, the field 'routeNo' contains values like 'S-1' and 'buses' contains values like 'UP14 LT 4262'. Purpose: 'routeNo' is the route identifier (string, not numeric) and 'buses' contains the vehicle registration number of the bus assigned to that route on that day. Both are string fields. Formatting: Filter as exact string match. Do not cast routeNo to a number.",
+    "metadata": {
+      "type": "doc",
+      "collection_name": "transportdata",
+      "target_fields": [
+        "routeNo",
+        "buses"
+      ],
+      "knowledge_type": "value_mapping"
+    }
+  },
+  {
+    "id": "doc_transportdata_etl_fields",
+    "text": "Business Logic: In the transportdata collection, the fields '_rowIndex' and 'syncedAt' are internal ETL metadata. Purpose: '_rowIndex' is the Excel row number used for deduplication during sync; 'syncedAt' is the timestamp when the record was last written to MongoDB. These fields should not be used in business queries or filters.",
+    "metadata": {
+      "type": "doc",
+      "collection_name": "transportdata",
+      "target_fields": [
+        "_rowIndex",
+        "syncedAt"
+      ],
+      "knowledge_type": "value_mapping"
+    }
+  },
+  {
+    "id": "doc_dieseldatakps_school_filter",
+    "text": "Business Logic: In the dieseldatakps collection, the field 'school' always contains the value 'KPS'. Purpose: It identifies that all records in this collection belong to the KPS campus. This field is present for consistency but does not need to be filtered \u2014 all records in this collection are KPS records.",
+    "metadata": {
+      "type": "doc",
+      "collection_name": "dieseldatakps",
+      "target_fields": [
+        "school"
+      ],
+      "knowledge_type": "value_mapping"
+    }
+  },
+  {
+    "id": "doc_dieseldatakps_date_format",
+    "text": "Business Logic: In the dieseldatakps collection, the field 'Date' (capital D) contains values like '03-04-2024'. Purpose: It records the calendar date of the diesel/generator log entry. Formatting: Stored as a string in DD-MM-YYYY format. Filter by exact match e.g., { Date: '03-04-2024' }. To filter by month, use regex e.g., { Date: /-04-2024$/ } for April 2024. To filter by year, use { Date: /2024$/ }.",
+    "metadata": {
+      "type": "doc",
+      "collection_name": "dieseldatakps",
+      "target_fields": [
+        "Date"
+      ],
+      "knowledge_type": "date_format"
+    }
+  },
+  {
+    "id": "doc_dieseldatakps_session_format",
+    "text": "Business Logic: In the dieseldatakps collection, the field 'Session' contains values like '2024-25'. Purpose: It represents the academic year of the diesel record. Formatting: Stored as a string in YYYY-YY format. Filter as exact string match e.g., { Session: '2024-25' }. This is the primary field for scoping queries to an academic year.",
+    "metadata": {
+      "type": "doc",
+      "collection_name": "dieseldatakps",
+      "target_fields": [
+        "Session"
+      ],
+      "knowledge_type": "value_mapping"
+    }
+  },
+  {
+    "id": "doc_dieseldatakps_generator_field",
+    "text": "Business Logic: In the dieseldatakps collection, the field 'Generator' contains values like 'Gen 5 - 500 KVA (Rented)'. Purpose: It identifies which generator the diesel log entry belongs to. A school may have multiple generators; this field allows per-generator analysis. Formatting: Exact string match. The value includes the generator name, capacity in KVA, and ownership type (e.g., 'Rented' vs owned).",
+    "metadata": {
+      "type": "doc",
+      "collection_name": "dieseldatakps",
+      "target_fields": [
+        "Generator"
+      ],
+      "knowledge_type": "value_mapping"
+    }
+  },
+  {
+    "id": "doc_dieseldatakps_time_format",
+    "text": "Business Logic: In the dieseldatakps collection, the fields 'Start Time' and 'Stop Time' contain values like '08:00:00 AM' and '02:30:00 PM'. Purpose: They record when the generator started and stopped running on that date. Formatting: Stored as 12-hour time strings (HH:MM:SS AM/PM). These are string fields; use exact or regex string filters only.",
+    "metadata": {
+      "type": "doc",
+      "collection_name": "dieseldatakps",
+      "target_fields": [
+        "Start Time",
+        "Stop Time"
+      ],
+      "knowledge_type": "value_mapping"
+    }
+  },
+  {
+    "id": "doc_dieseldatakps_aggregation_fields",
+    "text": "Business Logic: In the dieseldatakps collection, the numeric fields 'Opening Balance', 'Closing balance', 'Diesel Consumed in ltrs', 'Diesel Procured (in ltrs)', 'Diesel Added in Tank', 'Total Running Hrs', 'Diesel Consumption per hr', and 'Diesel Rate' are all stored as Double. Purpose: These are the primary measurement fields for fuel usage analysis. Aggregation: Use $sum for totals (e.g., total diesel consumed), $avg for averages (e.g., average consumption per hour), and $min/$max for range analysis. Note: 'Diesel Consumption per hr' is a pre-computed rate; prefer summing 'Diesel Consumed in ltrs' and 'Total Running Hrs' separately for accurate aggregation across multiple records.",
+    "metadata": {
+      "type": "doc",
+      "collection_name": "dieseldatakps",
+      "target_fields": [
+        "Opening Balance",
+        "Closing balance",
+        "Diesel Consumed in ltrs",
+        "Diesel Procured (in ltrs)",
+        "Diesel Added in Tank",
+        "Total Running Hrs",
+        "Diesel Consumption per hr",
+        "Diesel Rate"
+      ],
+      "knowledge_type": "aggregation_logic"
+    }
+  },
+  {
+    "id": "doc_dieseldatakps_etl_fields",
+    "text": "Business Logic: In the dieseldatakps collection, the fields '_rowIndex' and 'syncedAt' are internal ETL metadata. Purpose: '_rowIndex' is the Excel row number used for deduplication during SharePoint sync; 'syncedAt' is the MongoDB write timestamp. These fields should not be used in business queries.",
+    "metadata": {
+      "type": "doc",
+      "collection_name": "dieseldatakps",
+      "target_fields": [
+        "_rowIndex",
+        "syncedAt"
+      ],
+      "knowledge_type": "value_mapping"
+    }
+  },
+  {
+    "id": "doc_dieseldatakws_school_filter",
+    "text": "Business Logic: In the dieseldatakws collection, the field 'school' always contains the value 'KWS'. Purpose: It identifies that all records in this collection belong to the KWS campus. This field is present for consistency but filtering on it is not necessary \u2014 all records are KWS records.",
+    "metadata": {
+      "type": "doc",
+      "collection_name": "dieseldatakws",
+      "target_fields": [
+        "school"
+      ],
+      "knowledge_type": "value_mapping"
+    }
+  },
+  {
+    "id": "doc_dieseldatakws_date_format",
+    "text": "Business Logic: In the dieseldatakws collection, the field 'Date' (capital D) contains values like '05-01-2025'. Purpose: It records the calendar date of the diesel/generator log entry for KWS. Formatting: Stored as a string in DD-MM-YYYY format. Filter by exact match e.g., { Date: '05-01-2025' }. To filter by month, use regex e.g., { Date: /-01-2025$/ } for January 2025. To filter by year, use { Date: /2025$/ }.",
+    "metadata": {
+      "type": "doc",
+      "collection_name": "dieseldatakws",
+      "target_fields": [
+        "Date"
+      ],
+      "knowledge_type": "date_format"
+    }
+  },
+  {
+    "id": "doc_dieseldatakws_session_format",
+    "text": "Business Logic: In the dieseldatakws collection, the field 'Session' contains values like '2025-26'. Purpose: It represents the academic year of the diesel record for KWS. Formatting: Stored as a string in YYYY-YY format. Filter as exact string match e.g., { Session: '2025-26' }.",
+    "metadata": {
+      "type": "doc",
+      "collection_name": "dieseldatakws",
+      "target_fields": [
+        "Session"
+      ],
+      "knowledge_type": "value_mapping"
+    }
+  },
+  {
+    "id": "doc_dieseldatakws_aggregation_fields",
+    "text": "Business Logic: In the dieseldatakws collection, the numeric fields 'Previous balance', 'Purchase', 'consumed', 'Running Hrs', and 'Average per Hour' are all stored as Double. Purpose: These are the core fuel usage measurement fields for KWS. Note: The field names differ from dieseldatakps \u2014 KWS uses 'consumed' (lowercase) where KPS uses 'Diesel Consumed in ltrs', and 'Running Hrs' where KPS uses 'Total Running Hrs'. Aggregation: Use $sum for totals (e.g., total diesel consumed), $avg for average consumption rate. 'Average per Hour' is a pre-computed rate field; prefer computing it from raw 'consumed' / 'Running Hrs' for accurate cross-record aggregation. Some records may have null 'Purchase' or 'Generator' fields if no procurement occurred that day.",
+    "metadata": {
+      "type": "doc",
+      "collection_name": "dieseldatakws",
+      "target_fields": [
+        "Previous balance",
+        "Purchase",
+        "consumed",
+        "Running Hrs",
+        "Average per Hour"
+      ],
+      "knowledge_type": "aggregation_logic"
+    }
+  },
+  {
+    "id": "doc_dieseldatakws_sparse_fields",
+    "text": "Business Logic: In the dieseldatakws collection, the fields 'Purchase' and 'Generator' may be absent or null on records where no diesel was purchased or no generator name was recorded that day. Purpose: Not every log entry has a procurement event. When summing 'Purchase', use $sum which safely ignores null values. When filtering by Generator, expect some records to not match.",
+    "metadata": {
+      "type": "doc",
+      "collection_name": "dieseldatakws",
+      "target_fields": [
+        "Purchase",
+        "Generator"
+      ],
+      "knowledge_type": "value_mapping"
+    }
+  },
+  {
+    "id": "doc_dieseldatakws_etl_fields",
+    "text": "Business Logic: In the dieseldatakws collection, the fields '_rowIndex' and 'syncedAt' are internal ETL metadata. Purpose: '_rowIndex' is the Excel row number used for deduplication during SharePoint sync; 'syncedAt' is the MongoDB write timestamp. These fields should not be used in business queries.",
+    "metadata": {
+      "type": "doc",
+      "collection_name": "dieseldatakws",
+      "target_fields": [
+        "_rowIndex",
+        "syncedAt"
+      ],
+      "knowledge_type": "value_mapping"
+    }
+  },
+  {
+    "id": "doc_cross_collection_diesel_comparison",
+    "text": "Business Logic: The dieseldatakps and dieseldatakws collections store diesel/generator data for two different school campuses (KPS and KWS respectively) but use different field naming conventions. Purpose: When a user asks to compare diesel consumption across both schools, query both collections separately using their respective field names \u2014 'Diesel Consumed in ltrs' for KPS and 'consumed' for KWS \u2014 then union the results. Both collections share the same date format (DD-MM-YYYY string) and session format (YYYY-YY string), which can be used as a common join key for time-based comparisons.",
+    "metadata": {
+      "type": "doc",
+      "collection_name": "dieseldatakps",
+      "target_fields": [
+        "Diesel Consumed in ltrs",
+        "Session",
+        "Date"
+      ],
+      "knowledge_type": "aggregation_logic"
+    }
+  },
+  {
+    "id": "doc_employwiseemployeeattandances_uniqueid_pattern",
+    "text": "Business Logic: In the employwiseemployeeattandances collection, the field 'uniqueID' contains values like 'KPS523-2025-04-01'. Purpose: It is a composite natural key formed by concatenating emp_code + '-' + roster_date. This guarantees exactly one record per employee per day. Formatting: Do not filter directly on uniqueID unless searching for a specific employee+date combination. To find all attendance for an employee, filter on emp_code. To find all attendance for a date, filter on roster_date.",
+    "metadata": {
+      "type": "doc",
+      "collection_name": "employwiseemployeeattandances",
+      "target_fields": [
+        "uniqueID",
+        "emp_code",
+        "roster_date"
+      ],
+      "knowledge_type": "value_mapping"
+    }
+  },
+  {
+    "id": "doc_employwiseemployeeattandances_school_from_empcode",
+    "text": "Business Logic: In the employwiseemployeeattandances collection, there is no explicit 'school' field. The school can be inferred from the 'emp_code' prefix \u2014 codes starting with 'KPS' belong to KPS campus and codes starting with 'KWS' belong to KWS campus. Example: 'KPS523' is a KPS employee. Formatting: To filter by school, use a regex on emp_code e.g., { emp_code: /^KPS/ } for KPS staff or { emp_code: /^KWS/ } for KWS staff.",
+    "metadata": {
+      "type": "doc",
+      "collection_name": "employwiseemployeeattandances",
+      "target_fields": [
+        "emp_code"
+      ],
+      "knowledge_type": "value_mapping"
+    }
+  },
+  {
+    "id": "doc_employwiseemployeeattandances_roster_date_format",
+    "text": "Business Logic: In the employwiseemployeeattandances collection, the field 'roster_date' contains values like '2025-04-01'. Purpose: It is the primary date field for filtering attendance records by day. Formatting: Stored as a string in YYYY-MM-DD format. Filter by exact match e.g., { roster_date: '2025-04-01' }. To filter by month, use regex e.g., { roster_date: /^2025-04/ } for April 2025. To filter by year, use { roster_date: /^2025/ }. Note: This is different from the DD-MM-YYYY format used in transport and diesel collections.",
+    "metadata": {
+      "type": "doc",
+      "collection_name": "employwiseemployeeattandances",
+      "target_fields": [
+        "roster_date"
+      ],
+      "knowledge_type": "date_format"
+    }
+  },
+  {
+    "id": "doc_employwiseemployeeattandances_doj_date_format",
+    "text": "Business Logic: In the employwiseemployeeattandances collection, the field 'emp_doj' contains values like '2024-11-12'. Purpose: It records the employee's date of joining, embedded in each attendance record for quick reference without requiring a join to the employee master. Formatting: Stored as a string in YYYY-MM-DD format. Use exact string match or regex prefix to filter.",
+    "metadata": {
+      "type": "doc",
+      "collection_name": "employwiseemployeeattandances",
+      "target_fields": [
+        "emp_doj"
+      ],
+      "knowledge_type": "date_format"
+    }
+  },
+  {
+    "id": "doc_employwiseemployeeattandances_timein_timeout_format",
+    "text": "Business Logic: In the employwiseemployeeattandances collection, the fields 'actual_timein', 'actual_timeout', 'plan_timein', and 'plan_timeout' contain values like '2025-04-01 07:06:00.0'. Purpose: They record the actual and planned punch-in/punch-out timestamps. Comparing 'actual_timein' vs 'plan_timein' reveals late arrivals; comparing 'actual_timeout' vs 'plan_timeout' reveals early departures. Formatting: Stored as string in 'YYYY-MM-DD HH:MM:SS.0' format (24-hour clock, with trailing '.0'). These are string fields and arithmetic comparison is not possible directly. For late arrival detection, extract and compare the time portion using $substrCP or application-side logic.",
+    "metadata": {
+      "type": "doc",
+      "collection_name": "employwiseemployeeattandances",
+      "target_fields": [
+        "actual_timein",
+        "actual_timeout",
+        "plan_timein",
+        "plan_timeout"
+      ],
+      "knowledge_type": "date_format"
+    }
+  },
+  {
+    "id": "doc_employwiseemployeeattandances_att_typesymbol",
+    "text": "Business Logic: In the employwiseemployeeattandances collection, the field 'att_typesymbol' contains values like 'P'. Purpose: It is the primary attendance status code for the employee on that day. Known values \u2014 'P' = Present, 'A' = Absent, 'L' = Leave, 'HD' = Half Day, 'OD' = On Duty, 'WO' = Week Off, 'P/2' = Half-day present. Formatting: Filter as exact string match e.g., { att_typesymbol: 'P' }. This is the main field to use when counting present/absent/leave days for an employee or team.",
+    "metadata": {
+      "type": "doc",
+      "collection_name": "employwiseemployeeattandances",
+      "target_fields": [
+        "att_typesymbol"
+      ],
+      "knowledge_type": "value_mapping"
+    }
+  },
+  {
+    "id": "doc_employwiseemployeeattandances_day_type",
+    "text": "Business Logic: In the employwiseemployeeattandances collection, the field 'day_type' contains values like 'W'. Purpose: It classifies the type of calendar day for that record. Known values \u2014 'W' = Working day, 'H' = Holiday, 'WO' = Weekly Off. When 'day_type' is 'H', the 'holiday_name' field will contain the name of the holiday (e.g., 'Diwali'); otherwise 'holiday_name' is null. Formatting: Filter as exact string match. When analysing attendance rates, always exclude non-working days by filtering { day_type: 'W' } to avoid diluting counts.",
+    "metadata": {
+      "type": "doc",
+      "collection_name": "employwiseemployeeattandances",
+      "target_fields": [
+        "day_type",
+        "holiday_name"
+      ],
+      "knowledge_type": "value_mapping"
+    }
+  },
+  {
+    "id": "doc_employwiseemployeeattandances_shift_fields",
+    "text": "Business Logic: In the employwiseemployeeattandances collection, the fields 'shift_code' and 'shift_name' contain values like 'Summer Shift (07:30 to 14:45)'. Purpose: They identify the shift assigned to the employee on that day. The shift timing (start and end time) is embedded in the name string. 'shift_code' and 'shift_name' typically hold the same descriptive value. Formatting: Exact string match. Use these fields to filter attendance for employees on a specific shift or to group attendance by shift type.",
+    "metadata": {
+      "type": "doc",
+      "collection_name": "employwiseemployeeattandances",
+      "target_fields": [
+        "shift_code",
+        "shift_name"
+      ],
+      "knowledge_type": "value_mapping"
+    }
+  },
+  {
+    "id": "doc_employwiseemployeeattandances_emp_display_fields",
+    "text": "Business Logic: In the employwiseemployeeattandances collection, the fields 'emp_name' and 'emp_designation' contain values like 'Sagar Verma' and 'Teacher'. Purpose: They are display/denormalised fields copied from the employee master at sync time for convenience. 'emp_name' is the full name of the employee; 'emp_designation' is their job title on that day. Formatting: Both are string fields. Use for display or free-text search. For structured filtering by designation or department, prefer joining to the employwiseemployees collection via emp_code.",
+    "metadata": {
+      "type": "doc",
+      "collection_name": "employwiseemployeeattandances",
+      "target_fields": [
+        "emp_name",
+        "emp_designation"
+      ],
+      "knowledge_type": "value_mapping"
+    }
+  },
+  {
+    "id": "doc_employwiseemployeeattandances_leave_details",
+    "text": "Business Logic: In the employwiseemployeeattandances collection, the field 'leave_details' is a flexible Object (Mixed type) that is null when the employee is not on leave. Purpose: When 'att_typesymbol' is 'L' (Leave) or 'HD' (Half Day), this field contains a nested object with leave type, leave category, and approval status details sourced from the Employwise HR system. Formatting: Since it is a Mixed/Object field, query nested keys using dot notation e.g., { 'leave_details.leave_type': 'Casual Leave' }. Always check for non-null before querying: { leave_details: { $ne: null } }.",
+    "metadata": {
+      "type": "doc",
+      "collection_name": "employwiseemployeeattandances",
+      "target_fields": [
+        "leave_details"
+      ],
+      "knowledge_type": "value_mapping"
+    }
+  },
+  {
+    "id": "doc_employwiseemployeeattandances_session_format",
+    "text": "Business Logic: In the employwiseemployeeattandances collection, the field 'sessionId' contains values like '2025-26'. Purpose: It represents the academic year the attendance record belongs to. Formatting: Stored as a string in YYYY-YY format. Filter as exact string match e.g., { sessionId: '2025-26' }.",
+    "metadata": {
+      "type": "doc",
+      "collection_name": "employwiseemployeeattandances",
+      "target_fields": [
+        "sessionId"
+      ],
+      "knowledge_type": "value_mapping"
+    }
+  },
+  {
+    "id": "doc_employwiseemployeeattandances_join_to_employees",
+    "text": "Business Logic: In the employwiseemployeeattandances collection, the field 'emp_code' is a foreign key that links to the 'emp_code' field in the employwiseemployees collection. Purpose: Use this join to enrich attendance data with employee master information such as department (function1), designation (design), grade, roleGroup, or employment status. Formatting: Use $lookup with localField: 'emp_code' and foreignField: 'emp_code' targeting the employwiseemployees collection.",
+    "metadata": {
+      "type": "doc",
+      "collection_name": "employwiseemployeeattandances",
+      "target_fields": [
+        "emp_code"
+      ],
+      "knowledge_type": "value_mapping"
+    }
+  },
+  {
+    "id": "doc_employwiseemployees_empcode_school_prefix",
+    "text": "Business Logic: In the employwiseemployees collection, the field 'emp_code' contains values like 'KPS522' or 'KWS101'. Purpose: It is the unique employee identifier. The prefix 'KPS' or 'KWS' indicates which school campus the employee belongs to. Formatting: Exact string match to find a specific employee. To filter all employees of a school, use regex e.g., { emp_code: /^KPS/ }. This field is also used as the join key with the employwiseemployeeattandances collection.",
+    "metadata": {
+      "type": "doc",
+      "collection_name": "employwiseemployees",
+      "target_fields": [
+        "emp_code"
+      ],
+      "knowledge_type": "value_mapping"
+    }
+  },
+  {
+    "id": "doc_employwiseemployees_name_fields",
+    "text": "Business Logic: In the employwiseemployees collection, the fields 'fname', 'mname', 'lname', 'user_name', and 'alias_name' store the employee's name in various formats. Purpose: 'fname' = first name, 'mname' = middle name (often empty), 'lname' = last name, 'user_name' = full display name (e.g., 'Subhadip Mitra'), 'alias_name' = any alternative name or nickname (often empty). Formatting: For full-name search, filter on 'user_name'. For first/last name search, filter on 'fname' or 'lname'. Empty string means the component is not available.",
+    "metadata": {
+      "type": "doc",
+      "collection_name": "employwiseemployees",
+      "target_fields": [
+        "fname",
+        "mname",
+        "lname",
+        "user_name",
+        "alias_name"
+      ],
+      "knowledge_type": "value_mapping"
+    }
+  },
+  {
+    "id": "doc_employwiseemployees_contact_fields",
+    "text": "Business Logic: In the employwiseemployees collection, the contact fields are 'mobile_no' (personal mobile number), 'email_id' (official school email, e.g., 'subhadip.mitra@kpsedu.in'), 'email' (alternate official email, e.g., 'subhadip.mitra@khaitanpublicschool.com'), 'work_phone' (office landline), and 'work_phone_extension' (landline extension). Purpose: Multiple email and phone fields exist because the HR system captures both primary and secondary contact channels. Formatting: All are plain strings. 'mobile_no' and 'pres_phone' may hold the same value. Check both 'email_id' and 'email' when searching by email address.",
+    "metadata": {
+      "type": "doc",
+      "collection_name": "employwiseemployees",
+      "target_fields": [
+        "mobile_no",
+        "email_id",
+        "email",
+        "work_phone",
+        "work_phone_extension"
+      ],
+      "knowledge_type": "value_mapping"
+    }
+  },
+  {
+    "id": "doc_employwiseemployees_emergency_contact",
+    "text": "Business Logic: In the employwiseemployees collection, the fields 'emgcontact_person' and 'emgcontact_number' store the emergency contact details. Purpose: 'emgcontact_person' is the name of the person to contact in an emergency; 'emgcontact_number' is their phone number. Formatting: Both are plain strings. May be empty if not provided by the employee.",
+    "metadata": {
+      "type": "doc",
+      "collection_name": "employwiseemployees",
+      "target_fields": [
+        "emgcontact_person",
+        "emgcontact_number"
+      ],
+      "knowledge_type": "value_mapping"
+    }
+  },
+  {
+    "id": "doc_employwiseemployees_present_address",
+    "text": "Business Logic: In the employwiseemployees collection, the fields 'pres_street', 'pres_city', 'pres_state', 'pres_pin', and 'pres_phone' store the employee's current residential (present) address. Purpose: This is where the employee currently lives, which may differ from their permanent address. Formatting: All are plain strings. Many may be empty if the employee did not provide a present address separately from their permanent address.",
+    "metadata": {
+      "type": "doc",
+      "collection_name": "employwiseemployees",
+      "target_fields": [
+        "pres_street",
+        "pres_city",
+        "pres_state",
+        "pres_pin",
+        "pres_phone"
+      ],
+      "knowledge_type": "value_mapping"
+    }
+  },
+  {
+    "id": "doc_employwiseemployees_permanent_address",
+    "text": "Business Logic: In the employwiseemployees collection, the fields 'perm_street', 'perm_city', 'perm_state', 'perm_country', 'perm_pin', and 'perm_phone' store the employee's permanent (home town) address. Purpose: This is the official permanent address registered in the HR system, typically the hometown address. Formatting: All are plain strings. 'perm_country' is usually 'India'. Empty strings indicate fields not filled in.",
+    "metadata": {
+      "type": "doc",
+      "collection_name": "employwiseemployees",
+      "target_fields": [
+        "perm_street",
+        "perm_city",
+        "perm_state",
+        "perm_country",
+        "perm_pin",
+        "perm_phone"
+      ],
+      "knowledge_type": "value_mapping"
+    }
+  },
+  {
+    "id": "doc_employwiseemployees_work_location_extended",
+    "text": "Business Logic: In the employwiseemployees collection, the fields 'wrk_location_address1', 'wrk_location_address2', 'wrk_location_zip', and 'wrk_location_country' provide extended work location address detail. Purpose: These supplement the primary location fields ('wrk_location', 'wrk_location_city', 'wrk_location_state') with street-level address and postal code. Typically these are empty in the current data \u2014 use 'location' or 'wrk_location' for campus-level filtering instead.",
+    "metadata": {
+      "type": "doc",
+      "collection_name": "employwiseemployees",
+      "target_fields": [
+        "wrk_location_address1",
+        "wrk_location_address2",
+        "wrk_location_zip",
+        "wrk_location_country"
+      ],
+      "knowledge_type": "value_mapping"
+    }
+  },
+  {
+    "id": "doc_employwiseemployees_location_level",
+    "text": "Business Logic: In the employwiseemployees collection, the field 'location_level' contains values like 'School Campus'. Purpose: It classifies the type of work location (e.g., 'School Campus', 'Head Office'). Used to distinguish on-campus staff from administrative staff based at a different location. Formatting: Exact string match.",
+    "metadata": {
+      "type": "doc",
+      "collection_name": "employwiseemployees",
+      "target_fields": [
+        "location_level",
+        "location_code"
+      ],
+      "knowledge_type": "value_mapping"
+    }
+  },
+  {
+    "id": "doc_employwiseemployees_ero_fields",
+    "text": "Business Logic: In the employwiseemployees collection, the fields 'ero_name', 'ero_code', and 'ero_erp_id' identify the Employee Relations Officer (ERO) assigned to this employee. Purpose: The ERO is the HR point-of-contact responsible for the employee's HR administration. 'ero_code' is the emp_code of the ERO (e.g., 'KPS470'), enabling a self-join to look up the ERO's full details. 'ero_name' is the ERO's display name. 'ero_erp_id' is the ERO's ERP system ID (often empty). Formatting: Filter by ero_code to find all employees managed by a specific ERO.",
+    "metadata": {
+      "type": "doc",
+      "collection_name": "employwiseemployees",
+      "target_fields": [
+        "ero_name",
+        "ero_code",
+        "ero_erp_id"
+      ],
+      "knowledge_type": "value_mapping"
+    }
+  },
+  {
+    "id": "doc_employwiseemployees_supervisor_hierarchy",
+    "text": "Business Logic: In the employwiseemployees collection, the supervisory chain is captured across multiple fields. 'sup_code' and 'sup_name' refer to the direct line manager (administrative supervisor). 'fun_sup_code' and 'fun_sup_name' refer to the functional supervisor (academic head or subject lead). 'supervisor_erp_id' and 'functional_supervisor_erp_id' are ERP system IDs for the respective supervisors (often empty). 'erp_id' is the ERP system ID of the employee themselves. Purpose: Use sup_code for line manager hierarchy; use fun_sup_code for functional/academic hierarchy. Formatting: Use self-join on emp_code to traverse the hierarchy.",
+    "metadata": {
+      "type": "doc",
+      "collection_name": "employwiseemployees",
+      "target_fields": [
+        "sup_code",
+        "sup_name",
+        "fun_sup_code",
+        "fun_sup_name",
+        "supervisor_erp_id",
+        "functional_supervisor_erp_id",
+        "erp_id"
+      ],
+      "knowledge_type": "value_mapping"
+    }
+  },
+  {
+    "id": "doc_employwiseemployees_contract_fields",
+    "text": "Business Logic: In the employwiseemployees collection, the fields 'contract_startdt', 'contract_expirydt', and 'contract_no' store contract details for contractual employees. Purpose: These fields are relevant only when 'emp_type' is 'Contract'. 'contract_startdt' is the contract start date, 'contract_expirydt' is the expiry date (both stored as string, format YYYY-MM-DD when populated), and 'contract_no' is the contract reference number. Formatting: These are empty strings for regular/permanent employees. Always combine with { emp_type: 'Contract' } when filtering.",
+    "metadata": {
+      "type": "doc",
+      "collection_name": "employwiseemployees",
+      "target_fields": [
+        "contract_startdt",
+        "contract_expirydt",
+        "contract_no"
+      ],
+      "knowledge_type": "value_mapping"
+    }
+  },
+  {
+    "id": "doc_employwiseemployees_system_code_fields",
+    "text": "Business Logic: In the employwiseemployees collection, the fields 'grade_code', 'grade_level_code', 'bu_code', 'roleGroup_code', 'role_code', 'function_code', 'cost_center_code', and 'cost_center' are system-level code identifiers corresponding to their human-readable counterparts. Purpose: 'cost_center' is the financial cost centre name the employee is mapped to; 'cost_center_code' is its code. These codes are used for HR system integration and payroll. Most are empty in current data. Formatting: Use the human-readable fields ('grade', 'roleGroup', 'bu', etc.) for business queries; use codes only when integrating with external HR or finance systems.",
+    "metadata": {
+      "type": "doc",
+      "collection_name": "employwiseemployees",
+      "target_fields": [
+        "grade_code",
+        "grade_level_code",
+        "bu_code",
+        "roleGroup_code",
+        "role_code",
+        "function_code",
+        "cost_center_code",
+        "cost_center"
+      ],
+      "knowledge_type": "value_mapping"
+    }
+  },
+  {
+    "id": "doc_employwiseemployees_login_access_fields",
+    "text": "Business Logic: In the employwiseemployees collection, the fields 'login_id' and 'access_code' are HR system access credentials. Purpose: 'login_id' is the employee's login username in the Employwise system (e.g., 'KPS522', same as emp_code); 'access_code' is a numeric access code (e.g., '522') used for biometric or portal access. Formatting: Both are string fields. Do not use for business queries; these are system administration fields.",
+    "metadata": {
+      "type": "doc",
+      "collection_name": "employwiseemployees",
+      "target_fields": [
+        "login_id",
+        "access_code"
+      ],
+      "knowledge_type": "value_mapping"
+    }
+  },
+  {
+    "id": "doc_employwiseemployees_hr_action_fields",
+    "text": "Business Logic: In the employwiseemployees collection, the fields 'action_code', 'action_date', 'doa', and 'effective_date' capture HR transaction history. Purpose: 'action_code' is a numeric code representing the HR action that last modified the record (e.g., '1' = hire, '2' = transfer, '3' = separation); 'action_date' is when that HR action was processed (format 'YYYY-MM-DD HH:MM:SS'); 'doa' (Date of Appointment) is when the employee was formally appointed; 'effective_date' is when the current record state became effective. Formatting: All date fields are strings; use YYYY-MM-DD prefix match for date range filtering.",
+    "metadata": {
+      "type": "doc",
+      "collection_name": "employwiseemployees",
+      "target_fields": [
+        "action_code",
+        "action_date",
+        "doa",
+        "effective_date"
+      ],
+      "knowledge_type": "date_format"
+    }
+  },
+  {
+    "id": "doc_employwiseemployees_designation_flag",
+    "text": "Business Logic: In the employwiseemployees collection, the field 'designation_flag' contains values like 'N'. Purpose: It is a flag used by the Employwise HR system to mark whether the employee's designation has been verified or finalised. 'N' = No (not flagged/default); 'Y' = Yes (flagged). Formatting: Exact string match. This is a system field and typically not required for business queries.",
+    "metadata": {
+      "type": "doc",
+      "collection_name": "employwiseemployees",
+      "target_fields": [
+        "designation_flag"
+      ],
+      "knowledge_type": "value_mapping"
+    }
+  },
+  {
+    "id": "doc_employwiseemployees_attendance_methodology",
+    "text": "Business Logic: In the employwiseemployees collection, the field 'attendance_methodology' contains values like 'A'. Purpose: It defines how attendance is captured for this employee in the Employwise system. Known values \u2014 'A' = Automated (biometric/system-driven), 'M' = Manual (HR-entered). Formatting: Exact string match. Use to distinguish employees tracked by biometric vs manual attendance.",
+    "metadata": {
+      "type": "doc",
+      "collection_name": "employwiseemployees",
+      "target_fields": [
+        "attendance_methodology"
+      ],
+      "knowledge_type": "value_mapping"
+    }
+  },
+  {
+    "id": "doc_employwiseemployees_demographic_fields",
+    "text": "Business Logic: In the employwiseemployees collection, the demographic fields 'gender', 'marital_status', 'dob', 'bloodgrp', 'nationality', 'pers_country', and 'father_name' store personal information. Purpose: 'gender' values are 'Male' / 'Female'; 'marital_status' values are 'Married' / 'Single' / 'Divorced'; 'dob' is date of birth in YYYY-MM-DD string format; 'bloodgrp' is blood group (e.g., 'O+', often empty); 'nationality' is the nationality string; 'pers_country' is the personal country of residence; 'father_name' is the father's name (often empty). Formatting: All are plain strings. 'bloodgrp', 'nationality', and 'father_name' are frequently empty.",
+    "metadata": {
+      "type": "doc",
+      "collection_name": "employwiseemployees",
+      "target_fields": [
+        "gender",
+        "marital_status",
+        "dob",
+        "bloodgrp",
+        "nationality",
+        "pers_country",
+        "father_name"
+      ],
+      "knowledge_type": "value_mapping"
+    }
+  },
+  {
+    "id": "doc_employwiseemployees_tehsil_town_fields",
+    "text": "Business Logic: In the employwiseemployees collection, the fields 'tehsil', 'tehsil_pa', 'town_village', and 'town_village_pa' store sub-district level location details. Purpose: 'tehsil' is the sub-district (taluka) of the employee's present address; 'tehsil_pa' is the tehsil of the permanent address; 'town_village' is the town or village name for the present address; 'town_village_pa' is for the permanent address. These are granular geographic fields, typically populated for employees from rural areas. Formatting: Plain strings, very often empty.",
+    "metadata": {
+      "type": "doc",
+      "collection_name": "employwiseemployees",
+      "target_fields": [
+        "tehsil",
+        "tehsil_pa",
+        "town_village",
+        "town_village_pa"
+      ],
+      "knowledge_type": "value_mapping"
+    }
+  },
+  {
+    "id": "doc_employwiseemployees_citizen_id",
+    "text": "Business Logic: In the employwiseemployees collection, the field 'citizen_id' stores a government-issued citizen identification number. Purpose: This is a general-purpose field for national ID numbers where applicable. Often empty in current data. Formatting: Plain string. Do not use for standard business queries.",
+    "metadata": {
+      "type": "doc",
+      "collection_name": "employwiseemployees",
+      "target_fields": [
+        "citizen_id"
+      ],
+      "knowledge_type": "value_mapping"
+    }
+  },
+  {
+    "id": "doc_employwiseemployees_extended_custom_fields",
+    "text": "Business Logic: In the employwiseemployees collection, the fields 'Recruiter Name', 'Appraisal Ratings 2020 - 2021', 'Name and Contact of relatives working in the organisation (if any)', 'Source of hiring (IJP/ Direct/ Referral, Vendor, Career Progression)', 'Aadhar No.', 'Father\\'s Name', and 'Hobbies and Activities' are custom extended attributes added to the Employwise HR profile. Purpose: These capture additional HR onboarding and background information. 'Recruiter Name' = who recruited the employee; 'Source of hiring' = hiring channel (e.g., 'IJP' = Internal Job Posting, 'Direct', 'Referral', 'Vendor'); 'Appraisal Ratings 2020-2021' = historical appraisal score from that year; 'Aadhar No.' = Aadhaar card number (India national ID); 'Father\\'s Name' = father's full name; 'Hobbies and Activities' = free-text personal interests. Formatting: All are plain strings. Many will be empty. 'Source of hiring' can be used to filter employees by recruitment channel.",
+    "metadata": {
+      "type": "doc",
+      "collection_name": "employwiseemployees",
+      "target_fields": [
+        "Recruiter Name",
+        "Appraisal Ratings 2020 - 2021",
+        "Name and Contact of relatives working in the organisation (if any)",
+        "Source of hiring (IJP/ Direct/ Referral, Vendor, Career Progression)",
+        "Aadhar No.",
+        "Father's Name",
+        "Hobbies and Activities"
+      ],
+      "knowledge_type": "value_mapping"
+    }
+  },
+  {
+    "id": "doc_employwiseemployees_status_field",
+    "text": "Business Logic: In the employwiseemployees collection, the field 'status' contains values like 'Alumni'. Purpose: It represents the current employment status of the employee. Known values \u2014 'Active' = currently employed, 'Alumni' = has left the organisation. Formatting: Filter as exact string match e.g., { status: 'Active' } for current staff or { status: 'Alumni' } for ex-employees. Always filter by status when querying current headcount.",
+    "metadata": {
+      "type": "doc",
+      "collection_name": "employwiseemployees",
+      "target_fields": [
+        "status"
+      ],
+      "knowledge_type": "value_mapping"
+    }
+  },
+  {
+    "id": "doc_employwiseemployees_separation_fields",
+    "text": "Business Logic: In the employwiseemployees collection, the fields 'sep_type', 'sep_reason', 'separation_date', and 'last_working_date' are only meaningful for employees with status 'Alumni'. Purpose: 'sep_type' indicates how the employee left (e.g., 'Resigned', 'Terminated', 'Retired'); 'sep_reason' provides a free-text explanation; 'separation_date' and 'last_working_date' record when they left (YYYY-MM-DD string format). Formatting: These fields will be empty strings for active employees. Always combine with { status: 'Alumni' } when filtering on separation data.",
+    "metadata": {
+      "type": "doc",
+      "collection_name": "employwiseemployees",
+      "target_fields": [
+        "sep_type",
+        "sep_reason",
+        "separation_date",
+        "last_working_date"
+      ],
+      "knowledge_type": "value_mapping"
+    }
+  },
+  {
+    "id": "doc_employwiseemployees_date_fields_format",
+    "text": "Business Logic: In the employwiseemployees collection, the date fields 'doj' (date of joining), 'dob' (date of birth), 'separation_date', 'last_working_date', and 'effective_date' contain values like '2024-11-12' or '1985-04-25'. Purpose: These record key lifecycle dates for the employee. Formatting: All stored as strings in YYYY-MM-DD format. Filter by exact match or regex e.g., { doj: /^2024/ } for employees who joined in 2024. The field 'action_date' uses a longer format 'YYYY-MM-DD HH:MM:SS' and records the HR action timestamp.",
+    "metadata": {
+      "type": "doc",
+      "collection_name": "employwiseemployees",
+      "target_fields": [
+        "doj",
+        "dob",
+        "separation_date",
+        "last_working_date",
+        "effective_date",
+        "action_date"
+      ],
+      "knowledge_type": "date_format"
+    }
+  },
+  {
+    "id": "doc_employwiseemployees_emp_type",
+    "text": "Business Logic: In the employwiseemployees collection, the field 'emp_type' contains values like 'Regular'. Purpose: It classifies the nature of employment. Known values \u2014 'Regular' = permanent employee, 'Contract' = contractual hire, 'Temporary' = short-term. Formatting: Exact string match. Use to filter headcount by employment type.",
+    "metadata": {
+      "type": "doc",
+      "collection_name": "employwiseemployees",
+      "target_fields": [
+        "emp_type",
+        "employee_type_code"
+      ],
+      "knowledge_type": "value_mapping"
+    }
+  },
+  {
+    "id": "doc_employwiseemployees_rolegroup_and_designation",
+    "text": "Business Logic: In the employwiseemployees collection, the fields 'roleGroup', 'role', 'design', and 'grade'/'grade_level' classify the employee's job category. Purpose: 'roleGroup' is the top-level category (e.g., 'Academic', 'Non-Academic'); 'role' and 'design' both typically hold the designation title (e.g., 'Teacher', 'Principal'); 'grade'/'grade_level' specifies the teaching level (e.g., 'PRT - Preparatory School'). Formatting: All are exact string filters. When querying teaching staff, filter { roleGroup: 'Academic' }. When looking for a specific designation, filter on 'design' or 'role'.",
+    "metadata": {
+      "type": "doc",
+      "collection_name": "employwiseemployees",
+      "target_fields": [
+        "roleGroup",
+        "role",
+        "design",
+        "grade",
+        "grade_level"
+      ],
+      "knowledge_type": "value_mapping"
+    }
+  },
+  {
+    "id": "doc_employwiseemployees_department_hierarchy",
+    "text": "Business Logic: In the employwiseemployees collection, the fields 'function1', 'function2', and 'function' represent a 3-level department hierarchy. Purpose: 'function1' is the primary department (e.g., 'Academics', 'Administration'); 'function2' is the sub-department (e.g., 'Subject', 'HR'); 'function' is the specific functional area or subject (e.g., 'Arts', 'Science', 'Maths'). Formatting: All are exact string filters. To find all employees in a department, filter on 'function1'. To narrow by subject or sub-team, filter on 'function2' or 'function'.",
+    "metadata": {
+      "type": "doc",
+      "collection_name": "employwiseemployees",
+      "target_fields": [
+        "function1",
+        "function2",
+        "function"
+      ],
+      "knowledge_type": "value_mapping"
+    }
+  },
+  {
+    "id": "doc_employwiseemployees_location_fields",
+    "text": "Business Logic: In the employwiseemployees collection, the fields 'location', 'wrk_location', 'wrk_location_city', and 'wrk_location_state' describe where the employee is based. Purpose: 'location' is the short campus name (e.g., 'Rajendra Nagar'); 'wrk_location' is a descriptive label combining campus and department (e.g., 'Rajendra Nagar - Academics'); 'wrk_location_city' is the city (e.g., 'Ghaziabad') and 'wrk_location_state' is the state (e.g., 'Uttar Pradesh'). Formatting: Exact string match. Use 'location' or 'wrk_location' to identify campus, and city/state for geographic filtering.",
+    "metadata": {
+      "type": "doc",
+      "collection_name": "employwiseemployees",
+      "target_fields": [
+        "location",
+        "wrk_location",
+        "wrk_location_city",
+        "wrk_location_state"
+      ],
+      "knowledge_type": "value_mapping"
+    }
+  },
+  {
+    "id": "doc_employwiseemployees_bu_and_company",
+    "text": "Business Logic: In the employwiseemployees collection, the fields 'bu' and 'company' identify the organisational entity. Purpose: 'bu' (business unit) contains the school name (e.g., 'Khaitan Public School'); 'company' contains the parent company name (e.g., 'Khaitan Education Centre'); 'co_code' is always 'kec' (Khaitan Education Centre code) and does not need to be filtered. Formatting: Exact string match on 'bu' to filter employees by school entity name.",
+    "metadata": {
+      "type": "doc",
+      "collection_name": "employwiseemployees",
+      "target_fields": [
+        "bu",
+        "company",
+        "co_code"
+      ],
+      "knowledge_type": "value_mapping"
+    }
+  },
+  {
+    "id": "doc_employwiseemployees_empty_string_fields",
+    "text": "Business Logic: In the employwiseemployees collection, many optional fields like 'erp_id', 'contract_startdt', 'grade_level_code', 'bu_code', 'mname', 'father_name', 'bloodgrp', 'tehsil', 'citizen_id', 'alias_name', etc. contain empty strings ('') when not available. Purpose: These fields are populated only when applicable. Formatting: When filtering for records where these fields have data, use { fieldName: { $ne: '' } }. Do not use $exists or null checks \u2014 missing data is represented as an empty string, not null.",
+    "metadata": {
+      "type": "doc",
+      "collection_name": "employwiseemployees",
+      "target_fields": [
+        "erp_id",
+        "contract_startdt",
+        "grade_level_code",
+        "mname",
+        "father_name",
+        "bloodgrp",
+        "tehsil",
+        "citizen_id",
+        "alias_name"
+      ],
+      "knowledge_type": "value_mapping"
+    }
+  },
+  {
+    "id": "doc_employwiseemployees_session_format",
+    "text": "Business Logic: In the employwiseemployees collection, the field 'sessionId' contains values like '2025-26'. Purpose: It represents the academic year for which this employee snapshot was synced from Employwise. Formatting: Stored as a string in YYYY-YY format. Filter as exact string match e.g., { sessionId: '2025-26' }.",
+    "metadata": {
+      "type": "doc",
+      "collection_name": "employwiseemployees",
+      "target_fields": [
+        "sessionId"
+      ],
+      "knowledge_type": "value_mapping"
+    }
+  },
+  {
+    "id": "doc_registrationdata_id_and_numbers",
+    "text": "Business Logic: In the registrationdata collection, the field 'id' is the unique string record identifier (e.g., '1'), stored as a numeric string. 'registrationno' is the official registration number assigned to the applicant (e.g., 'KPS/01/22/07017' format, or 'demo' for test records). 'temp_registrationno' is a temporary number generated at the time of online application, before the official number is issued. 'applicationformid' is the string ID of the application form template used for this registration. Formatting: All are plain strings; use exact match filtering.",
+    "metadata": {
+      "type": "doc",
+      "collection_name": "registrationdata",
+      "target_fields": [
+        "id",
+        "registrationno",
+        "temp_registrationno",
+        "applicationformid"
+      ],
+      "knowledge_type": "value_mapping"
+    }
+  },
+  {
+    "id": "doc_registrationdata_date_fields",
+    "text": "Business Logic: In the registrationdata collection, date fields come in two storage types. ISODate fields (real MongoDB Date objects): 'creationdate' = when the record was created, 'registrationdate' = official registration date, 'approveddate' = when the application was approved, 'payment_date' = when payment was made (null if not paid), 'interactiondate' = date of last CRM interaction (null if none). String date fields (stored as empty string '' when absent): 'feeapplicabledate' = date from which fee applies, 'settle_date' = payment settlement date, 'issuedate' = date receipt was issued, 'deletedon' = when soft-deleted, 'nextactiondate' = next CRM follow-up date. 'createdatetime' is a string in 'YYYY-MM-DD HH:MM:SS.0' format. Formatting: For ISODate fields use MongoDB date range operators; for string date fields use exact match or regex.",
+    "metadata": {
+      "type": "doc",
+      "collection_name": "registrationdata",
+      "target_fields": [
+        "creationdate",
+        "registrationdate",
+        "approveddate",
+        "payment_date",
+        "interactiondate",
+        "feeapplicabledate",
+        "settle_date",
+        "issuedate",
+        "deletedon",
+        "nextactiondate",
+        "createdatetime"
+      ],
+      "knowledge_type": "date_format"
+    }
+  },
+  {
+    "id": "doc_registrationdata_status_fields",
+    "text": "Business Logic: In the registrationdata collection, the field 'statusid' is a numeric string representing the registration workflow status. Known values \u2014 '1' = Pending, '2' = Approved, '3' = Rejected/Discarded. 'isweb' is a Boolean \u2014 true means the student applied via the web portal; false means it was entered manually by staff. 'isdelete' is a Boolean soft-delete flag \u2014 true means the record has been logically deleted and should be excluded from active queries; always filter { isdelete: false } for live data. 'voucherstatusid' is the payment voucher processing status code.",
+    "metadata": {
+      "type": "doc",
+      "collection_name": "registrationdata",
+      "target_fields": [
+        "statusid",
+        "isweb",
+        "isdelete",
+        "voucherstatusid"
+      ],
+      "knowledge_type": "value_mapping"
+    }
+  },
+  {
+    "id": "doc_registrationdata_student_identity",
+    "text": "Business Logic: In the registrationdata collection, 'studentName' is the applicant's full name as entered during registration. '_schoolid_' is the school identifier as a string (e.g., '0' or '1'); this is a system ID, not the KPS/KWS label. 'bloodgroupid' is a string ID referencing the blood group lookup (not the blood group name itself). Formatting: Filter by studentName for name search; _schoolid_ for school scoping.",
+    "metadata": {
+      "type": "doc",
+      "collection_name": "registrationdata",
+      "target_fields": [
+        "studentName",
+        "_schoolid_",
+        "bloodgroupid"
+      ],
+      "knowledge_type": "value_mapping"
+    }
+  },
+  {
+    "id": "doc_registrationdata_health_assessment",
+    "text": "Business Logic: In the registrationdata collection, the fields 'height', 'weight', 'vision_l', 'vision_r', and 'dentalhygine' store the student's physical health assessment recorded during the admission process. Purpose: These are collected as part of the admission medical screening. 'vision_l' = left eye vision reading, 'vision_r' = right eye vision reading, 'dentalhygine' = dental hygiene assessment result. Formatting: All are plain strings. These fields are frequently empty \u2014 use { fieldName: { $ne: '' } } to find records where data is present.",
+    "metadata": {
+      "type": "doc",
+      "collection_name": "registrationdata",
+      "target_fields": [
+        "height",
+        "weight",
+        "vision_l",
+        "vision_r",
+        "dentalhygine"
+      ],
+      "knowledge_type": "value_mapping"
+    }
+  },
+  {
+    "id": "doc_registrationdata_payment_fields",
+    "text": "Business Logic: In the registrationdata collection, all monetary and payment-related fields are stored as strings even though they represent numbers. 'paymentamount' is the amount paid (e.g., '0.0'); 'totalamount' is the total registration fee; 'totalcriteriapoint' is the admission criteria/merit score (e.g., '0.0'). 'bankid' is the string ID of the bank used; 'paymenttypeid' is the payment mode (cash, cheque, online); 'payment_by' is the payer's name; 'receiptno' is the payment receipt number; 'chequeandddno' is the cheque or demand draft number; 'schoolbankid' is the school's bank account reference. Formatting: To aggregate monetary values, use $toDouble to convert strings to numbers before $sum or $avg operations.",
+    "metadata": {
+      "type": "doc",
+      "collection_name": "registrationdata",
+      "target_fields": [
+        "paymentamount",
+        "totalamount",
+        "totalcriteriapoint",
+        "bankid",
+        "paymenttypeid",
+        "payment_by",
+        "receiptno",
+        "chequeandddno",
+        "schoolbankid"
+      ],
+      "knowledge_type": "aggregation_logic"
+    }
+  },
+  {
+    "id": "doc_registrationdata_approval_workflow",
+    "text": "Business Logic: In the registrationdata collection, the approval workflow fields track who processed the record. 'approvedby' is the string user ID of the staff member who approved the registration; 'createdbyid' is the user ID who created the record. For discarded applications: 'discard_remarks' contains the free-text reason for discarding, 'discard_reasonid' is the category ID for the discard reason. For deleted records: 'deletedby' is the user ID who soft-deleted it, 'deletedon' is the deletion date (string). Formatting: All user IDs are numeric strings. Always filter { isdelete: false } to exclude deleted records from active queries.",
+    "metadata": {
+      "type": "doc",
+      "collection_name": "registrationdata",
+      "target_fields": [
+        "approvedby",
+        "createdbyid",
+        "discard_remarks",
+        "discard_reasonid",
+        "deletedby",
+        "deletedon"
+      ],
+      "knowledge_type": "value_mapping"
+    }
+  },
+  {
+    "id": "doc_registrationdata_scheduling_fields",
+    "text": "Business Logic: In the registrationdata collection, 'schedule_id' and 'schedule_city_id' relate to the admission test or interview scheduling. Purpose: 'schedule_id' identifies the specific admission test/interview slot; 'schedule_city_id' is the city where the test is scheduled (relevant for outstation applicants). Both are string IDs, often empty for walk-in or waived admissions.",
+    "metadata": {
+      "type": "doc",
+      "collection_name": "registrationdata",
+      "target_fields": [
+        "schedule_id",
+        "schedule_city_id"
+      ],
+      "knowledge_type": "value_mapping"
+    }
+  },
+  {
+    "id": "doc_registrationdata_json_blob_fields",
+    "text": "Business Logic: In the registrationdata collection, several fields store serialised JSON as plain strings. 'voucherjsonarray' = JSON array of payment vouchers linked to this registration; 'common_details' = JSON object with common applicant profile data; 'userdetails' = JSON object with portal user account details of the applicant; 'app_tax_details' = JSON object with applicable tax breakdown on registration fees. Purpose: These are raw data blobs from the Edunext API. Formatting: Parse the JSON string on the application side before processing. Do not filter on these fields directly in MongoDB queries.",
+    "metadata": {
+      "type": "doc",
+      "collection_name": "registrationdata",
+      "target_fields": [
+        "voucherjsonarray",
+        "common_details",
+        "userdetails",
+        "app_tax_details"
+      ],
+      "knowledge_type": "value_mapping"
+    }
+  },
+  {
+    "id": "doc_registrationdata_crm_workflow_fields",
+    "text": "Business Logic: In the registrationdata collection, the CRM follow-up fields track counsellor interactions with the applicant. 'interaction' = free-text notes on the last interaction with the parent/applicant; 'interactiondate' = ISODate of the last interaction (null if none); 'interactiontypeid' = string ID for the type of interaction (call, visit, email); 'actiontypeid' = string ID for the current CRM action stage; 'nextaction' = free-text description of the next planned action; 'nextactiondate' = string date for the next follow-up; 'remarks' = general free-text notes. Formatting: Most CRM fields will be empty strings for programmatic/bulk-created records. Use { interaction: { $ne: '' } } to find records with counsellor notes.",
+    "metadata": {
+      "type": "doc",
+      "collection_name": "registrationdata",
+      "target_fields": [
+        "interaction",
+        "interactiondate",
+        "interactiontypeid",
+        "actiontypeid",
+        "nextaction",
+        "nextactiondate",
+        "remarks"
+      ],
+      "knowledge_type": "value_mapping"
+    }
+  },
+  {
+    "id": "doc_registrationdata_session_field",
+    "text": "Business Logic: In the registrationdata collection, the field 'sessionId' contains values like '2025-26'. Purpose: It represents the academic year for which this registration record was synced. Formatting: Stored as a string in YYYY-YY format. Filter as exact string match e.g., { sessionId: '2025-26' }.",
+    "metadata": {
+      "type": "doc",
+      "collection_name": "registrationdata",
+      "target_fields": [
+        "sessionId"
+      ],
+      "knowledge_type": "value_mapping"
+    }
+  },
+  {
+    "id": "doc_admissionconfirmations_id_and_numbers",
+    "text": "Business Logic: In the admissionconfirmations collection, 'id' is the unique string record identifier (e.g., '4'). 'enrollmentno' and 'admissionno' are typically the same value (e.g., 'KPS/01/22/07017') and represent the student's permanent school ID \u2014 the format is SCHOOL/BRANCH/YEAR/SEQUENCE (KPS = school code, 01 = branch, 22 = year 2022, 07017 = sequence). 'registrationid' is the string ID linking back to the originating record in the registrationdata collection. 'grno' is the General Register number \u2014 a sequential school-wide admission number. Formatting: All are plain strings. Use exact match. Do not cast enrollmentno to a number.",
+    "metadata": {
+      "type": "doc",
+      "collection_name": "admissionconfirmations",
+      "target_fields": [
+        "id",
+        "enrollmentno",
+        "admissionno",
+        "registrationid",
+        "grno"
+      ],
+      "knowledge_type": "value_mapping"
+    }
+  },
+  {
+    "id": "doc_admissionconfirmations_date_fields",
+    "text": "Business Logic: In the admissionconfirmations collection, all primary date fields are stored as real ISODate (MongoDB Date) objects \u2014 unlike registrationdata where some are strings. Fields: 'creationdate' = when the confirmation record was created; 'feeapplicabledate' = date from which fees apply; 'dateofadmission' = official date of student admission; 'confirmationdate' = date the admission was confirmed; 'joiningdate' = date the student is expected to join school; 'interactiondate' = date of last CRM interaction (null if none). 'createdatetime' is a plain string (format 'YYYY-MM-DD HH:MM:SS.0'), often empty. 'issuedate' and 'nextactiondate' are also strings, empty when not set. Formatting: Use MongoDB date range operators ($gte, $lte) for all ISODate fields.",
+    "metadata": {
+      "type": "doc",
+      "collection_name": "admissionconfirmations",
+      "target_fields": [
+        "creationdate",
+        "feeapplicabledate",
+        "dateofadmission",
+        "confirmationdate",
+        "joiningdate",
+        "interactiondate",
+        "createdatetime",
+        "issuedate",
+        "nextactiondate"
+      ],
+      "knowledge_type": "date_format"
+    }
+  },
+  {
+    "id": "doc_admissionconfirmations_status_fields",
+    "text": "Business Logic: In the admissionconfirmations collection, 'statusid' is the admission process status code (string). Known values \u2014 '1' = Pending, '2' = Confirmed, '3' = Cancelled. 'payment_statusid' is the fee payment status code \u2014 '1' = Unpaid/Pending, '2' = Partially Paid, '3' = Fully Paid. 'allapproval' is a string flag indicating whether all required approvals (principal, admin, transport) have been obtained; empty when not yet assessed. Formatting: All are string fields; use exact match. Always filter by statusid to scope queries to confirmed vs pending admissions.",
+    "metadata": {
+      "type": "doc",
+      "collection_name": "admissionconfirmations",
+      "target_fields": [
+        "statusid",
+        "payment_statusid",
+        "allapproval"
+      ],
+      "knowledge_type": "value_mapping"
+    }
+  },
+  {
+    "id": "doc_admissionconfirmations_student_identity",
+    "text": "Business Logic: In the admissionconfirmations collection, multiple fields identify the student. 'studentName' = full name (may have extra spaces). 'studentprofileid' and 'studentid' both hold the same value (e.g., '2831') and link to the '_id' or 'studentprofileid' field in the students collection. 'enrollmentno' / 'admissionno' = the structured school ID (e.g., 'KPS/01/22/07017'). 'rollno' = the class roll number assigned (string; '0' means not yet assigned). 'sectionid' = string ID of the class section. 'houseid' = string ID of the boarding/competitive house. '_schoolid_' = '1' for KPS, '2' for KWS (numeric string). 'userloginid' = the student's portal login email (e.g., '7017@st.kpsedu.in') \u2014 the number before '@' is their admission sequence number.",
+    "metadata": {
+      "type": "doc",
+      "collection_name": "admissionconfirmations",
+      "target_fields": [
+        "studentName",
+        "studentprofileid",
+        "studentid",
+        "enrollmentno",
+        "admissionno",
+        "rollno",
+        "sectionid",
+        "houseid",
+        "_schoolid_",
+        "userloginid"
+      ],
+      "knowledge_type": "value_mapping"
+    }
+  },
+  {
+    "id": "doc_admissionconfirmations_payment_fields",
+    "text": "Business Logic: In the admissionconfirmations collection, all monetary fields are stored as strings. 'invoice_amount' = total amount on the invoice; 'paymentamount' = amount paid by the family. 'bankid' = string ID of the bank used; 'payment_by' = payer's name; 'paymenttypeid' = payment method ID (cash, cheque, online); 'chequeandddno' = cheque or DD number; 'receiptno' = receipt number issued. 'issuedate' = date of receipt issue (string). 'feecategoryid' = string ID for the fee structure category applied. 'fee_json' and 'invoice_fee_json' are JSON strings containing detailed fee line items and invoice breakdown respectively. 'invoice_generated_by' = user ID of the staff who generated the invoice. 'waiverattachment' = file path to a fee waiver document, if applicable. Formatting: Convert monetary strings to Double using $toDouble before aggregation.",
+    "metadata": {
+      "type": "doc",
+      "collection_name": "admissionconfirmations",
+      "target_fields": [
+        "invoice_amount",
+        "paymentamount",
+        "bankid",
+        "payment_by",
+        "paymenttypeid",
+        "chequeandddno",
+        "receiptno",
+        "issuedate",
+        "feecategoryid",
+        "fee_json",
+        "invoice_fee_json",
+        "invoice_generated_by",
+        "waiverattachment"
+      ],
+      "knowledge_type": "aggregation_logic"
+    }
+  },
+  {
+    "id": "doc_admissionconfirmations_transport_fields",
+    "text": "Business Logic: In the admissionconfirmations collection, the fields 'pickuprouteid', 'pickupstopid', 'droprouteid', and 'dropstopid' capture the student's school bus preferences at the time of admission. Purpose: These link to the vehiclebusroutes collection and identify which bus route and stop the student is assigned for morning pickup and afternoon drop. Formatting: All are string IDs. Empty string means no transport opted. Use $lookup on vehiclebusroutes with the routeid fields to get route details.",
+    "metadata": {
+      "type": "doc",
+      "collection_name": "admissionconfirmations",
+      "target_fields": [
+        "pickuprouteid",
+        "pickupstopid",
+        "droprouteid",
+        "dropstopid"
+      ],
+      "knowledge_type": "value_mapping"
+    }
+  },
+  {
+    "id": "doc_admissionconfirmations_approval_workflow",
+    "text": "Business Logic: In the admissionconfirmations collection, the workflow approval fields are: 'confirmed_by' = string user ID of the staff who confirmed the admission; 'createdbyid' = string user ID who created the record; 'allapproval' = overall approval status string. CRM follow-up fields: 'actiontypeid' = current CRM stage ID; 'nextaction' = next planned follow-up action; 'nextactiondate' = date string for next action; 'interaction' = notes on last counsellor interaction; 'interactiontypeid' = type of interaction (call/email/visit); 'interactiondate' = ISODate of last interaction. 'remarks' = general free-text notes. Formatting: Most of these fields are empty strings unless the admission went through a counselling pipeline.",
+    "metadata": {
+      "type": "doc",
+      "collection_name": "admissionconfirmations",
+      "target_fields": [
+        "confirmed_by",
+        "createdbyid",
+        "allapproval",
+        "actiontypeid",
+        "nextaction",
+        "nextactiondate",
+        "interaction",
+        "interactiontypeid",
+        "remarks"
+      ],
+      "knowledge_type": "value_mapping"
+    }
+  },
+  {
+    "id": "doc_admissionconfirmations_cross_collection_joins",
+    "text": "Business Logic: In the admissionconfirmations collection, several fields are foreign keys to other collections. 'registrationid' \u2192 registrationdata.id (the registration that led to this admission). 'studentprofileid' / 'studentid' \u2192 students.studentprofileid or students.id (the enrolled student record). 'sectionid' can be cross-referenced with students.sectionid for class-level grouping. 'pickuprouteid' / 'droprouteid' \u2192 vehiclebusroutes.id for transport details. Purpose: Use these joins to build cross-collection queries, e.g., admission counts by class section, or admission-to-registration funnel analysis.",
+    "metadata": {
+      "type": "doc",
+      "collection_name": "admissionconfirmations",
+      "target_fields": [
+        "registrationid",
+        "studentprofileid",
+        "studentid",
+        "sectionid",
+        "pickuprouteid",
+        "droprouteid"
+      ],
+      "knowledge_type": "value_mapping"
+    }
+  },
+  {
+    "id": "doc_admissionconfirmations_session_field",
+    "text": "Business Logic: In the admissionconfirmations collection, the field 'sessionId' contains values like '2025-26'. Purpose: It represents the academic year for which this admission confirmation was synced. Formatting: Stored as a string in YYYY-YY format. Filter as exact string match e.g., { sessionId: '2025-26' }.",
+    "metadata": {
+      "type": "doc",
+      "collection_name": "admissionconfirmations",
+      "target_fields": [
+        "sessionId"
+      ],
+      "knowledge_type": "value_mapping"
+    }
+  },
+  {
+    "id": "doc_cmsgrievances_complaintno_pattern",
+    "text": "Business Logic: In the cmsgrievances collection, the field 'complaintno' contains values like 'KPS/COM/2025-26/00039'. Purpose: It is the unique complaint identifier. The format is SCHOOL/COM/SESSION/SEQUENCE \u2014 'KPS' = school code, 'COM' = complaint type constant, '2025-26' = academic year, '00039' = zero-padded sequential complaint number. Formatting: Plain string; use exact match or regex e.g., { complaintno: /^KPS/ } to filter by school or { complaintno: /2025-26/ } to filter by session.",
+    "metadata": {
+      "type": "doc",
+      "collection_name": "cmsgrievances",
+      "target_fields": [
+        "complaintno"
+      ],
+      "knowledge_type": "value_mapping"
+    }
+  },
+  {
+    "id": "doc_cmsgrievances_date_fields",
+    "text": "Business Logic: In the cmsgrievances collection, the two date fields are stored as ISODate (real MongoDB Date objects). 'creationDate' (capital D) = when the complaint was filed; 'closingDate' = when the complaint was resolved or closed (null if still open). Formatting: Use MongoDB date range operators ($gte, $lte) for filtering. Important: the field name is 'creationDate' with a capital 'D' \u2014 use this exact casing in queries.",
+    "metadata": {
+      "type": "doc",
+      "collection_name": "cmsgrievances",
+      "target_fields": [
+        "creationDate",
+        "closingDate"
+      ],
+      "knowledge_type": "date_format"
+    }
+  },
+  {
+    "id": "doc_cmsgrievances_status_and_priority",
+    "text": "Business Logic: In the cmsgrievances collection, 'status_label' is the human-readable complaint status (e.g., 'Open', 'In Progress', 'Closed', 'Pending') and 'statusid' is the corresponding numeric string code (e.g., '5' = Closed). 'priority' is the human-readable urgency level ('Low', 'Medium', 'High') and 'priorityid' is the corresponding code ('1' = High, '2' = Medium, '3' = Low). Formatting: Use 'status_label' and 'priority' for human-readable filtering (exact string match). For aggregations like count of open complaints, filter { status_label: 'Open' }. To find unresolved complaints, filter { closingDate: null }.",
+    "metadata": {
+      "type": "doc",
+      "collection_name": "cmsgrievances",
+      "target_fields": [
+        "status_label",
+        "statusid",
+        "priority",
+        "priorityid"
+      ],
+      "knowledge_type": "value_mapping"
+    }
+  },
+  {
+    "id": "doc_cmsgrievances_category_fields",
+    "text": "Business Logic: In the cmsgrievances collection, complaints are classified with a 3-level category hierarchy. 'main_categorytype' = top-level category (e.g., 'Others', 'Academic', 'Fee', 'Transport'); 'categorytype' = mid-level sub-category (e.g., 'Address or Name Correction Issue', 'Fee Structure Query'); 'subcategorytype' = the most specific level (e.g., 'Email Update', often empty). Purpose: Use these fields to group and analyse complaints by topic area. Formatting: All are exact string matches. For broad analysis filter on 'main_categorytype'; for specific topic analysis use 'categorytype'.",
+    "metadata": {
+      "type": "doc",
+      "collection_name": "cmsgrievances",
+      "target_fields": [
+        "main_categorytype",
+        "categorytype",
+        "subcategorytype"
+      ],
+      "knowledge_type": "value_mapping"
+    }
+  },
+  {
+    "id": "doc_cmsgrievances_student_identity",
+    "text": "Business Logic: In the cmsgrievances collection, the student is identified by: 'studentname' = full name, 'enrollmentno' = structured school ID (e.g., 'KPS/01/22/06583'), 'class' = human-readable class label (e.g., 'III'), 'section' = section letter (e.g., 'B'), 'classid' = string numeric ID for the class, 'sectionid' = string numeric ID for the section, 'mobileno' = parent's contact number. Purpose: Use 'enrollmentno' as the primary student identifier to join with the students or admissionconfirmations collection. Use 'class' + 'section' for class-wise complaint analysis.",
+    "metadata": {
+      "type": "doc",
+      "collection_name": "cmsgrievances",
+      "target_fields": [
+        "studentname",
+        "enrollmentno",
+        "class",
+        "section",
+        "classid",
+        "sectionid",
+        "mobileno"
+      ],
+      "knowledge_type": "value_mapping"
+    }
+  },
+  {
+    "id": "doc_cmsgrievances_assignment_fields",
+    "text": "Business Logic: In the cmsgrievances collection, 'assignto' contains the full name of the staff member the complaint is assigned to (e.g., 'Swati Kapoor'). 'assignee_designation' is their job title (e.g., 'Counsellor', 'Admin Head'). 'complaint_by' identifies who raised the complaint (e.g., 'Father', 'Mother', 'Student'). Formatting: All are plain strings. Filter by 'assignto' to see all complaints handled by a specific staff member.",
+    "metadata": {
+      "type": "doc",
+      "collection_name": "cmsgrievances",
+      "target_fields": [
+        "assignto",
+        "assignee_designation",
+        "complaint_by"
+      ],
+      "knowledge_type": "value_mapping"
+    }
+  },
+  {
+    "id": "doc_cmsgrievances_kpi_fields",
+    "text": "Business Logic: In the cmsgrievances collection, 'complaint_age_days' is a numeric Double field representing the number of days taken to resolve the complaint (from creationDate to closingDate). Purpose: This is the primary SLA/KPI field for complaint resolution analysis. Aggregation: Use $avg for average resolution time, $max for worst case, $min for best case. For open complaints this may be null or calculated up to the current date. Formatting: Numeric Double \u2014 no conversion needed; use directly in $sum, $avg, $group operations.",
+    "metadata": {
+      "type": "doc",
+      "collection_name": "cmsgrievances",
+      "target_fields": [
+        "complaint_age_days"
+      ],
+      "knowledge_type": "aggregation_logic"
+    }
+  },
+  {
+    "id": "doc_cmsgrievances_content_fields",
+    "text": "Business Logic: In the cmsgrievances collection, 'subject' is a short title of the complaint (e.g., 'Email id change'); 'description' is the full free-text complaint message submitted by the parent or student. Both are plain strings. Formatting: Use regex or $text search for keyword-based queries. These fields are not suitable for grouping or aggregation \u2014 use category fields instead.",
+    "metadata": {
+      "type": "doc",
+      "collection_name": "cmsgrievances",
+      "target_fields": [
+        "subject",
+        "description"
+      ],
+      "knowledge_type": "value_mapping"
+    }
+  },
+  {
+    "id": "doc_cmsgrievances_session_field",
+    "text": "Business Logic: In the cmsgrievances collection, the field 'sessionId' contains values like '2025-26'. Purpose: Academic year of the complaint record. Formatting: YYYY-YY string; exact match filter e.g., { sessionId: '2025-26' }.",
+    "metadata": {
+      "type": "doc",
+      "collection_name": "cmsgrievances",
+      "target_fields": [
+        "sessionId"
+      ],
+      "knowledge_type": "value_mapping"
+    }
+  },
+  {
+    "id": "doc_vehiclebusroutes_id_and_route",
+    "text": "Business Logic: In the vehiclebusroutes collection, 'id' is the unique string route record ID (e.g., '7'). 'routename' is the human-readable route code (e.g., 'S-7'); 'abbrevition' is typically the same as routename and serves as a short code. 'sequence' is the sort order of the route as a numeric string (e.g., '7.0'); 'seq' is a secondary sequence field (often empty). Purpose: Use 'routename' or 'abbrevition' to identify a specific bus route. Note: routename here corresponds to 'routeNo' in the transportdata collection \u2014 these can be joined for cross-collection route analysis.",
+    "metadata": {
+      "type": "doc",
+      "collection_name": "vehiclebusroutes",
+      "target_fields": [
+        "id",
+        "routename",
+        "abbrevition",
+        "sequence",
+        "seq"
+      ],
+      "knowledge_type": "value_mapping"
+    }
+  },
+  {
+    "id": "doc_vehiclebusroutes_vehicle_assignment",
+    "text": "Business Logic: In the vehiclebusroutes collection, a route can use different vehicles for morning pickup and afternoon drop. 'vehicleid' = string ID of the vehicle used for morning pickup; 'dropvehicleid' = string ID of the vehicle used for afternoon drop. Purpose: These are foreign key references to the school's vehicle master. When both values are the same, the same vehicle serves both pickup and drop. Formatting: String IDs; use to group routes by vehicle assignment.",
+    "metadata": {
+      "type": "doc",
+      "collection_name": "vehiclebusroutes",
+      "target_fields": [
+        "vehicleid",
+        "dropvehicleid"
+      ],
+      "knowledge_type": "value_mapping"
+    }
+  },
+  {
+    "id": "doc_vehiclebusroutes_pickup_personnel",
+    "text": "Business Logic: In the vehiclebusroutes collection, the pickup (morning) vehicle staff are: 'driverid' = string ID of the pickup driver; 'drivername' = driver's name (often empty \u2014 use driverid for reliable filtering); 'conductorid' = string ID of the pickup conductor; 'conductorname' = conductor's name (often empty); 'conductorno' = conductor's badge/contact number; 'firstinchrageid' = string ID of the primary in-charge staff member for pickup; 'secondinchargeid' = string ID of the secondary in-charge; 'helperpickup' = string ID of the helper/attendant on the pickup vehicle; 'caretakeridinpickup' = string ID of the caretaker accompanying students during pickup. Formatting: All are string IDs; names are unreliable (often empty) \u2014 always prefer ID fields for filtering.",
+    "metadata": {
+      "type": "doc",
+      "collection_name": "vehiclebusroutes",
+      "target_fields": [
+        "driverid",
+        "drivername",
+        "conductorid",
+        "conductorname",
+        "conductorno",
+        "firstinchrageid",
+        "secondinchargeid",
+        "helperpickup",
+        "caretakeridinpickup"
+      ],
+      "knowledge_type": "value_mapping"
+    }
+  },
+  {
+    "id": "doc_vehiclebusroutes_drop_personnel",
+    "text": "Business Logic: In the vehiclebusroutes collection, the drop (afternoon) vehicle may have separate staff. 'dropdriverid' = string ID of the drop vehicle driver; 'dropconductorid' = string ID of the drop conductor; 'dropfirstinchrageid' = string ID of the primary in-charge for drop; 'dropsecondinchargeid' = string ID of the secondary in-charge for drop; 'helperidindropvehicle' = string ID of the helper/attendant on the drop vehicle; 'caretakeridindropvehicle' = string ID of the caretaker for drop. Purpose: If dropdriverid = driverid, the same driver handles both trips. Formatting: All string IDs; empty string means the field is not assigned.",
+    "metadata": {
+      "type": "doc",
+      "collection_name": "vehiclebusroutes",
+      "target_fields": [
+        "dropdriverid",
+        "dropconductorid",
+        "dropfirstinchrageid",
+        "dropsecondinchargeid",
+        "helperidindropvehicle",
+        "caretakeridindropvehicle"
+      ],
+      "knowledge_type": "value_mapping"
+    }
+  },
+  {
+    "id": "doc_vehiclebusroutes_timing_fields",
+    "text": "Business Logic: In the vehiclebusroutes collection, all time fields are stored as plain strings and are frequently empty in the current data. Pickup timing: 'pickup_start_time' = when pickup journey begins, 'pickup_end_time' = when pickup journey ends at school, 'pickup_in_time' = scheduled school arrival time, 'pickup_out_time' = actual departure from first stop, 'pickup_minimum_time_of_reach' = minimum travel time in minutes (string, e.g., '0'). Drop timing: 'drop_start_time', 'drop_end_time', 'drop_in_time', 'drop_out_time', 'drop_minimum_time_of_reach' \u2014 same structure for afternoon drop. 'academicyearid' = academic year ID this route is valid for (string); 'uptodate' = date the route assignment is valid until (string). Formatting: All strings; do not use for arithmetic. Use transportdata collection for actual daily timing data.",
+    "metadata": {
+      "type": "doc",
+      "collection_name": "vehiclebusroutes",
+      "target_fields": [
+        "pickup_start_time",
+        "pickup_end_time",
+        "pickup_in_time",
+        "pickup_out_time",
+        "pickup_minimum_time_of_reach",
+        "drop_start_time",
+        "drop_end_time",
+        "drop_in_time",
+        "drop_out_time",
+        "drop_minimum_time_of_reach",
+        "academicyearid",
+        "uptodate"
+      ],
+      "knowledge_type": "value_mapping"
+    }
+  },
+  {
+    "id": "doc_vehiclebusroutes_status_and_contact",
+    "text": "Business Logic: In the vehiclebusroutes collection, 'iscancel' is a Boolean \u2014 true means the route has been cancelled and should be excluded from active route queries; filter { iscancel: false } for active routes. 'drivercontactno' is the driver's mobile number (plain string, often empty). Formatting: Always include { iscancel: false } when counting active routes or listing operational routes.",
+    "metadata": {
+      "type": "doc",
+      "collection_name": "vehiclebusroutes",
+      "target_fields": [
+        "iscancel",
+        "drivercontactno"
+      ],
+      "knowledge_type": "value_mapping"
+    }
+  },
+  {
+    "id": "doc_vehiclebusroutes_session_field",
+    "text": "Business Logic: In the vehiclebusroutes collection, the field 'sessionId' contains values like '2025-26'. Purpose: Academic year for which this bus route assignment is configured. Formatting: YYYY-YY string; exact match filter.",
+    "metadata": {
+      "type": "doc",
+      "collection_name": "vehiclebusroutes",
+      "target_fields": [
+        "sessionId"
+      ],
+      "knowledge_type": "value_mapping"
+    }
+  },
+  {
+    "id": "doc_vehiclefuellogs_id_and_vehicle",
+    "text": "Business Logic: In the vehiclefuellogs collection, 'id' is the unique fuel log entry string ID (e.g., '4607'). 'vehicleid' = string ID referencing the vehicle master record (e.g., '53'). 'vehicleno' = the vehicle's route code (e.g., 'S-6') \u2014 this is the route name, not the registration plate number. Purpose: Use 'vehicleid' to uniquely identify the bus; use 'vehicleno' (route code) to match with data in transportdata or vehiclebusroutes where routes are referred to by the same code (e.g., 'S-6', 'S-7').",
+    "metadata": {
+      "type": "doc",
+      "collection_name": "vehiclefuellogs",
+      "target_fields": [
+        "id",
+        "vehicleid",
+        "vehicleno"
+      ],
+      "knowledge_type": "value_mapping"
+    }
+  },
+  {
+    "id": "doc_vehiclefuellogs_date_fields",
+    "text": "Business Logic: In the vehiclefuellogs collection, two ISODate fields track timing. 'fueldate' = the actual calendar date when fuelling occurred (the business date to use for all date-based analysis). 'createdon' = the MongoDB record creation timestamp (when the entry was logged in the system, may differ from fueldate by a day due to end-of-day entry). 'updatedby' and 'updatedon' are ISODate or null \u2014 null when the record has never been edited. Formatting: Use 'fueldate' for all business queries (fuel consumption on a date/month/year). Use $gte/$lte for date range filtering.",
+    "metadata": {
+      "type": "doc",
+      "collection_name": "vehiclefuellogs",
+      "target_fields": [
+        "fueldate",
+        "createdon",
+        "updatedby",
+        "updatedon"
+      ],
+      "knowledge_type": "date_format"
+    }
+  },
+  {
+    "id": "doc_vehiclefuellogs_fuel_type",
+    "text": "Business Logic: In the vehiclefuellogs collection, 'fueltype' contains the fuel type name (e.g., 'CNG', 'Diesel', 'Petrol') and 'fueltypeid' is the corresponding numeric string ID (e.g., '3'). Purpose: School buses may run on different fuel types. Use 'fueltype' for human-readable filtering (exact string match). CNG consumption is measured in kg; Diesel/Petrol in litres. Formatting: Filter by exact string e.g., { fueltype: 'CNG' }.",
+    "metadata": {
+      "type": "doc",
+      "collection_name": "vehiclefuellogs",
+      "target_fields": [
+        "fueltype",
+        "fueltypeid"
+      ],
+      "knowledge_type": "value_mapping"
+    }
+  },
+  {
+    "id": "doc_vehiclefuellogs_measurement_fields",
+    "text": "Business Logic: In the vehiclefuellogs collection, all odometer and fuel quantity fields are stored as numeric strings. 'fueladded' = quantity of fuel filled this time (e.g., '8.044' litres/kg); 'previousfueladded' = quantity added in the immediately preceding entry for this vehicle; 'distancetravelled' = km travelled since last refuelling (e.g., '50.0'); 'initialreading' = odometer reading before this fill (e.g., '41541.0'); 'currentreading' = odometer reading after this fill (e.g., '41591.0'); 'fuelavg' = fuel efficiency/average (km per litre/kg), often empty (computed as distancetravelled / fueladded). Formatting: All are numeric strings. Use $toDouble to convert before $sum or $avg. To compute total fuel consumed per vehicle/month, group by vehicleid and $sum $toDouble 'fueladded'.",
+    "metadata": {
+      "type": "doc",
+      "collection_name": "vehiclefuellogs",
+      "target_fields": [
+        "fueladded",
+        "previousfueladded",
+        "distancetravelled",
+        "initialreading",
+        "currentreading",
+        "fuelavg"
+      ],
+      "knowledge_type": "aggregation_logic"
+    }
+  },
+  {
+    "id": "doc_vehiclefuellogs_financial_fields",
+    "text": "Business Logic: In the vehiclefuellogs collection, the financial fields are also stored as numeric strings. 'unitprice' = price per litre/kg of fuel (e.g., '83.7'); 'totalamount' = total cost of fuel added (unitprice \u00d7 fueladded, e.g., '673.28'); 'roundoff' = rounding adjustment amount (string, often empty). Aggregation: Use $toDouble before $sum for total fuel expenditure across vehicles or months. Group by 'fueltype' + month to analyse fuel cost breakdown.",
+    "metadata": {
+      "type": "doc",
+      "collection_name": "vehiclefuellogs",
+      "target_fields": [
+        "unitprice",
+        "totalamount",
+        "roundoff"
+      ],
+      "knowledge_type": "aggregation_logic"
+    }
+  },
+  {
+    "id": "doc_vehiclefuellogs_metadata_fields",
+    "text": "Business Logic: In the vehiclefuellogs collection, the metadata fields are: 'createdby' = string user ID of the staff who logged the fuel entry (e.g., '162'); 'isdelete' = Boolean soft-delete flag (always filter { isdelete: false } for active records); 'udf' = user-defined fields as a JSON string (e.g., '{}', usually empty); 'image_path' = JSON string referencing uploaded fuel bill image paths (e.g., '{}', often empty); 'remarks' = free-text notes about the fuel entry (often empty). Formatting: 'createdby' is a numeric string user ID. 'udf' and 'image_path' are JSON strings \u2014 parse on the application side.",
+    "metadata": {
+      "type": "doc",
+      "collection_name": "vehiclefuellogs",
+      "target_fields": [
+        "createdby",
+        "isdelete",
+        "udf",
+        "image_path",
+        "remarks"
+      ],
+      "knowledge_type": "value_mapping"
+    }
+  },
+  {
+    "id": "doc_vehiclefuellogs_session_field",
+    "text": "Business Logic: In the vehiclefuellogs collection, the field 'sessionId' contains values like '2025-26'. Purpose: Academic year for which the fuel log belongs. Formatting: YYYY-YY string; exact match filter. Always scope fuel analysis queries to a sessionId to avoid mixing multi-year data.",
+    "metadata": {
+      "type": "doc",
+      "collection_name": "vehiclefuellogs",
+      "target_fields": [
+        "sessionId"
+      ],
+      "knowledge_type": "value_mapping"
+    }
+  },
+  {
+    "id": "doc_studentsattendancedatewisenews_studentid_pattern",
+    "text": "Business Logic: In the studentsattendancedatewisenews collection, the field 'studentId' contains values like '19-01-04-2025'. Purpose: It is a composite natural key formed as SrNo + '-' + Date (DD-MM-YYYY). This gives one record per student serial number per day. Formatting: Do not filter on studentId directly for business queries. Use 'AdmissionNo' to find all attendance for a specific student, and 'Date' to filter by day.",
+    "metadata": {
+      "type": "doc",
+      "collection_name": "studentsattendancedatewisenews",
+      "target_fields": [
+        "studentId"
+      ],
+      "knowledge_type": "value_mapping"
+    }
+  },
+  {
+    "id": "doc_studentsattendancedatewisenews_admissionno_join",
+    "text": "Business Logic: In the studentsattendancedatewisenews collection, the field 'AdmissionNo' (capital A and N) contains values like 'KPS/01/17/04442'. Purpose: It is the primary student identifier and the JOIN KEY to other collections. Use it to cross-reference with 'speno' or 'enrollmentno' in the students collection, and 'admissionno'/'enrollmentno' in the admissionconfirmations collection. The school prefix ('KPS' or 'KWS') in the AdmissionNo can be used to infer which campus the student belongs to. Formatting: Exact string match; regex e.g., { AdmissionNo: /^KPS/ } to filter by school.",
+    "metadata": {
+      "type": "doc",
+      "collection_name": "studentsattendancedatewisenews",
+      "target_fields": [
+        "AdmissionNo"
+      ],
+      "knowledge_type": "value_mapping"
+    }
+  },
+  {
+    "id": "doc_studentsattendancedatewisenews_date_format",
+    "text": "Business Logic: In the studentsattendancedatewisenews collection, the field 'Date' (capital D) contains values like '01-04-2025'. Purpose: It is the primary date field for filtering attendance by day. Formatting: Stored as a string in DD-MM-YYYY format. Filter by exact match e.g., { Date: '01-04-2025' }. To filter by month, use regex e.g., { Date: /-04-2025$/ } for April 2025. To filter by year, use { Date: /2025$/ }. Note: This matches the same format as transportdata 'date' but uses capital D.",
+    "metadata": {
+      "type": "doc",
+      "collection_name": "studentsattendancedatewisenews",
+      "target_fields": [
+        "Date"
+      ],
+      "knowledge_type": "date_format"
+    }
+  },
+  {
+    "id": "doc_studentsattendancedatewisenews_status_field",
+    "text": "Business Logic: In the studentsattendancedatewisenews collection, the field 'Status' (capital S) contains values like 'Present'. Purpose: It is the PRIMARY attendance status field for each student on each day. Known values \u2014 'Present', 'Absent', 'Leave'. This is the main field for all attendance analysis (count present days, absent rate, etc.). Formatting: Exact string match e.g., { Status: 'Present' }. To count days a student was absent, filter { Status: 'Absent' } and count. Aggregation: $group by AdmissionNo + $sum for total present/absent/leave counts per student.",
+    "metadata": {
+      "type": "doc",
+      "collection_name": "studentsattendancedatewisenews",
+      "target_fields": [
+        "Status"
+      ],
+      "knowledge_type": "value_mapping"
+    }
+  },
+  {
+    "id": "doc_studentsattendancedatewisenews_class_section_fields",
+    "text": "Business Logic: In the studentsattendancedatewisenews collection, class and section are captured across multiple fields. 'classSection' = combined human-readable label (e.g., 'VIII - B'). 'rollNo' = student's roll number in class (string). 'SrNo' = serial number in the attendance register (string). 'classId' (capital I) = string numeric ID for the class. 'sectionId' (capital I) = string numeric ID for the section. 'academicYearId' (capital Y and I) = string numeric ID for the academic year. Important: all field names in this collection use camelCase with capital letters for ID suffixes \u2014 use exact casing in queries.",
+    "metadata": {
+      "type": "doc",
+      "collection_name": "studentsattendancedatewisenews",
+      "target_fields": [
+        "classSection",
+        "rollNo",
+        "SrNo",
+        "classId",
+        "sectionId",
+        "academicYearId"
+      ],
+      "knowledge_type": "value_mapping"
+    }
+  },
+  {
+    "id": "doc_studentsattendancedatewisenews_student_name",
+    "text": "Business Logic: In the studentsattendancedatewisenews collection, the field 'StudentName' (capital S and N) stores the student's full name (e.g., 'Anusree Sen Gupta'). Purpose: Display field for identifying the student. Formatting: Plain string. For structured student lookup, prefer 'AdmissionNo' as the join key rather than filtering by name.",
+    "metadata": {
+      "type": "doc",
+      "collection_name": "studentsattendancedatewisenews",
+      "target_fields": [
+        "StudentName"
+      ],
+      "knowledge_type": "value_mapping"
+    }
+  },
+  {
+    "id": "doc_studentsattendancedatewisenews_timestamps",
+    "text": "Business Logic: In the studentsattendancedatewisenews collection, 'createdAt' and 'updatedAt' are ISODate timestamps automatically managed by Mongoose. Purpose: They record when the attendance record was inserted and last modified in MongoDB \u2014 NOT when the student attended. Use 'Date' (DD-MM-YYYY string) for the actual attendance date; use 'createdAt'/'updatedAt' only for auditing sync operations.",
+    "metadata": {
+      "type": "doc",
+      "collection_name": "studentsattendancedatewisenews",
+      "target_fields": [
+        "createdAt",
+        "updatedAt"
+      ],
+      "knowledge_type": "date_format"
+    }
+  },
+  {
+    "id": "doc_studentsattendancedatewisenews_session_field",
+    "text": "Business Logic: In the studentsattendancedatewisenews collection, the field 'sessionId' contains values like '2025-26'. Purpose: Academic year scope. Formatting: YYYY-YY string; exact match filter.",
+    "metadata": {
+      "type": "doc",
+      "collection_name": "studentsattendancedatewisenews",
+      "target_fields": [
+        "sessionId"
+      ],
+      "knowledge_type": "value_mapping"
+    }
+  },
+  {
+    "id": "doc_students_id_and_enrollment",
+    "text": "Business Logic: In the students collection, a student has multiple ID fields. 'id' = the internal student record ID (e.g., '10245'), a numeric string. 'studentprofileid' = the student's profile ID (e.g., '2') \u2014 this is what other collections like admissionconfirmations reference as 'studentprofileid'. 'speno' = the ACTUAL school enrollment number (e.g., 'KPS/01/22/06817') in the same format as AdmissionNo in attendance \u2014 this is the PRIMARY cross-collection JOIN KEY. 'enrollmentno' is often EMPTY for active students and should not be relied upon; use 'speno' instead. 'rollno' = class roll number (lowercase, string). Formatting: Use 'speno' to join with admissionconfirmations.enrollmentno, admissionconfirmations.admissionno, and studentsattendancedatewisenews.AdmissionNo.",
+    "metadata": {
+      "type": "doc",
+      "collection_name": "students",
+      "target_fields": [
+        "id",
+        "studentprofileid",
+        "speno",
+        "enrollmentno",
+        "rollno"
+      ],
+      "knowledge_type": "value_mapping"
+    }
+  },
+  {
+    "id": "doc_students_name_and_gender",
+    "text": "Business Logic: In the students collection, 'name' is the student's full name (e.g., 'Aadhya Mishra'). 'gender' contains 'Boy' or 'Girl' (NOT 'Male'/'Female' \u2014 this differs from the employee collection which uses 'Male'/'Female'). 'gendername' is the long-form label ('Male' or 'Female') while 'gender' is school-specific ('Boy'/'Girl'). 'genderid' is the string numeric code ('1' = Boy, '2' = Girl). Formatting: Always use 'gender' field with exact string 'Boy' or 'Girl' for student gender filtering. Do not use 'Male'/'Female' for student queries.",
+    "metadata": {
+      "type": "doc",
+      "collection_name": "students",
+      "target_fields": [
+        "name",
+        "gender",
+        "gendername",
+        "genderid"
+      ],
+      "knowledge_type": "value_mapping"
+    }
+  },
+  {
+    "id": "doc_students_class_section_fields",
+    "text": "Business Logic: In the students collection, class and section are stored as separate fields. 'cname' = human-readable class label (e.g., 'IV', 'VIII', 'I'). 'ssname' = section abbreviation (e.g., 'B', 'A'). 'classid' = string numeric class ID (lowercase, e.g., '7'). 'sectionid' = string numeric section ID (lowercase, e.g., '31'). 'academicyearid' = string numeric academic year ID (lowercase, e.g., '19'). 'aname' = academic year name (e.g., '2025-26') \u2014 same value as sessionId. Note: Field names are ALL lowercase here, unlike studentsattendancedatewisenews which uses camelCase (classId, sectionId). Use 'classid'/'sectionid' to join with attendance records via their 'classId'/'sectionId' fields.",
+    "metadata": {
+      "type": "doc",
+      "collection_name": "students",
+      "target_fields": [
+        "cname",
+        "ssname",
+        "classid",
+        "sectionid",
+        "academicyearid",
+        "aname"
+      ],
+      "knowledge_type": "value_mapping"
+    }
+  },
+  {
+    "id": "doc_students_status_fields",
+    "text": "Business Logic: In the students collection, 'statusid' represents the student's current enrollment status (string). Known values \u2014 '1' = Active (currently enrolled), '2' = Inactive/Deregistered. Always filter { statusid: '1' } for current students. 'isderegisteredortc' is a string flag indicating if the student has been deregistered or issued a Transfer Certificate \u2014 non-empty value means the student has left. 'deactivereason' is the free-text reason for deactivation. Formatting: Use { statusid: '1' } for headcount of active students.",
+    "metadata": {
+      "type": "doc",
+      "collection_name": "students",
+      "target_fields": [
+        "statusid",
+        "isderegisteredortc",
+        "deactivereason"
+      ],
+      "knowledge_type": "value_mapping"
+    }
+  },
+  {
+    "id": "doc_students_date_fields",
+    "text": "Business Logic: In the students collection, date fields are stored as ISODate or null. 'joiningdate' = the ISODate when the student officially joined the school (most reliable date field). 'deactivedate' = ISODate when the student's record was deactivated (null if still active). 'deregisteredortcon' = ISODate when deregistration/TC was processed (null if not deregistered). Formatting: Use MongoDB date range operators. Filter { deactivedate: null } to find currently active students using date-based check.",
+    "metadata": {
+      "type": "doc",
+      "collection_name": "students",
+      "target_fields": [
+        "joiningdate",
+        "deactivedate",
+        "deregisteredortcon"
+      ],
+      "knowledge_type": "date_format"
+    }
+  },
+  {
+    "id": "doc_students_transport_and_boarding",
+    "text": "Business Logic: In the students collection, 'istransport' is a Boolean \u2014 true means the student uses the school bus service. 'studenttypeid' classifies the student type (e.g., '1' = Day Scholar, '2' = Boarder). 'boardingtypeid' further specifies boarding arrangement (string ID, often empty for day scholars). These fields are used for transport and hostel headcount analysis. Formatting: Filter { istransport: true } to find bus users; { studenttypeid: '2' } for boarders.",
+    "metadata": {
+      "type": "doc",
+      "collection_name": "students",
+      "target_fields": [
+        "istransport",
+        "studenttypeid",
+        "boardingtypeid"
+      ],
+      "knowledge_type": "value_mapping"
+    }
+  },
+  {
+    "id": "doc_students_house_fields",
+    "text": "Business Logic: In the students collection, 'housename' is the name of the competitive/inter-house group the student belongs to (e.g., 'Jagriti', 'Gargi', 'Tagore'). 'houseid' is the corresponding string numeric ID. Purpose: Used for inter-house competition tracking and house-wise student distribution. Formatting: Exact string match on 'housename' for human-readable filtering.",
+    "metadata": {
+      "type": "doc",
+      "collection_name": "students",
+      "target_fields": [
+        "housename",
+        "houseid"
+      ],
+      "knowledge_type": "value_mapping"
+    }
+  },
+  {
+    "id": "doc_students_contact_fields",
+    "text": "Business Logic: In the students collection, contact details are: 'mobileno' = primary contact number (usually father's); 'whatsappno' = primary WhatsApp number; 'father_whatsappno' = father's WhatsApp; 'mother_whatsappno' = mother's WhatsApp; 'emailid' = parent or student email (often empty); 'fathergatepassno' = father's school gate pass number; 'mothergatepassno' = mother's school gate pass number. Formatting: All plain strings. 'mobileno' and 'whatsappno' often hold the same value.",
+    "metadata": {
+      "type": "doc",
+      "collection_name": "students",
+      "target_fields": [
+        "mobileno",
+        "whatsappno",
+        "father_whatsappno",
+        "mother_whatsappno",
+        "emailid",
+        "fathergatepassno",
+        "mothergatepassno"
+      ],
+      "knowledge_type": "value_mapping"
+    }
+  },
+  {
+    "id": "doc_students_health_fields",
+    "text": "Business Logic: In the students collection, health data fields are: 'height' and 'weight' = student's physical measurements (strings, often empty); 'vision_l', 'vision_r', 'vision_f' = left eye, right eye, and frontal vision readings (strings, often empty); 'dental_hygiene' = dental assessment result (string); 'bloodgroupid' = string ID referencing blood group (not the blood group name itself); 'healthjson' = JSON string with detailed health records; 'immunization_file' = path or reference to immunization document. Formatting: All plain strings. Use { height: { $ne: '' } } to find records with health data filled in.",
+    "metadata": {
+      "type": "doc",
+      "collection_name": "students",
+      "target_fields": [
+        "height",
+        "weight",
+        "vision_l",
+        "vision_r",
+        "vision_f",
+        "dental_hygiene",
+        "bloodgroupid",
+        "healthjson",
+        "immunization_file"
+      ],
+      "knowledge_type": "value_mapping"
+    }
+  },
+  {
+    "id": "doc_students_image_fields",
+    "text": "Business Logic: In the students collection, 'student_image_path' and 'imagefilepath' both store the student's profile photo metadata as a JSON string. The JSON contains keys: 'filename', 'content_type', 'created_on', 'savefilename', 'download_file_path', 'servingUrl' (S3 URL). Both fields typically hold the same JSON data. Formatting: Parse the JSON string on the application side to extract the 'servingUrl' for displaying the image. Do not use these fields for filtering.",
+    "metadata": {
+      "type": "doc",
+      "collection_name": "students",
+      "target_fields": [
+        "student_image_path",
+        "imagefilepath"
+      ],
+      "knowledge_type": "value_mapping"
+    }
+  },
+  {
+    "id": "doc_students_fee_fields",
+    "text": "Business Logic: In the students collection, fee-related fields are: 'feegroupid' = string ID of the fee group/structure assigned; 'feecategoryid' = string ID of the fee category (e.g., '2'); 'feepaidupto' = string date up to which fee is paid; 'invoicegenerated' = string flag whether fee invoice has been generated; 'is_taken_fee' = Boolean whether admission fee has been collected; 'ledgerid' = string ID of the accounting ledger for this student; 'costcenterid' = string ID of the cost center; 'student_auto_debit_details' = string with auto-debit mandate information. Formatting: All strings or Boolean. Use 'feecategoryid' to group students by fee structure.",
+    "metadata": {
+      "type": "doc",
+      "collection_name": "students",
+      "target_fields": [
+        "feegroupid",
+        "feecategoryid",
+        "feepaidupto",
+        "invoicegenerated",
+        "is_taken_fee",
+        "ledgerid",
+        "costcenterid",
+        "student_auto_debit_details"
+      ],
+      "knowledge_type": "value_mapping"
+    }
+  },
+  {
+    "id": "doc_students_academic_fields",
+    "text": "Business Logic: In the students collection, academic history fields are: 'last_completed_classid' = string ID of the last class the student completed; 'last_completed_academic_year_id' = string ID of the last academic year completed; 'boardrollno' = board exam roll number assigned by the education board (string); 'streamid' = academic stream for senior classes (e.g., Science/Commerce/Arts, string ID); 'oxford_json' = JSON string storing Oxford reading programme data; 'integrationjson' = JSON string for external system integration data; 'is_repeat_same_class' = Boolean \u2014 true means the student was held back and repeated the same class. Formatting: Most are empty strings unless the student is in senior school or has board exams.",
+    "metadata": {
+      "type": "doc",
+      "collection_name": "students",
+      "target_fields": [
+        "last_completed_classid",
+        "last_completed_academic_year_id",
+        "boardrollno",
+        "streamid",
+        "oxford_json",
+        "integrationjson",
+        "is_repeat_same_class"
+      ],
+      "knowledge_type": "value_mapping"
+    }
+  },
+  {
+    "id": "doc_students_deregistration_tc_fields",
+    "text": "Business Logic: In the students collection, deregistration and Transfer Certificate fields are: 'isderegisteredortc' = string flag ('1' or non-empty = deregistered or TC issued, empty = active); 'deregisteredortcby' = string user ID of the staff who processed the deregistration/TC; 'deregisteredortcon' = ISODate of when deregistration/TC was processed (null for active students). These fields together determine if a student has left the school. Formatting: For active-student queries, filter { deregisteredortcon: null } or { statusid: '1' }.",
+    "metadata": {
+      "type": "doc",
+      "collection_name": "students",
+      "target_fields": [
+        "isderegisteredortc",
+        "deregisteredortcby",
+        "deregisteredortcon"
+      ],
+      "knowledge_type": "value_mapping"
+    }
+  },
+  {
+    "id": "doc_students_readmission_fields",
+    "text": "Business Logic: In the students collection, readmission fields track students who left and rejoined the school. 'isreadmission' = string flag whether this is a readmission ('1' = yes); 'readmissionby' = string user ID who processed the readmission; 'readmissionon' = string date of readmission. 'last_student_id' = ID of the previous student record (for chaining history); 'next_student_id' = ID of the next student record. 'admission_category_id' = string ID of the admission category (e.g., general, management, NRI). Formatting: All strings. Use { isreadmission: '1' } to find readmitted students.",
+    "metadata": {
+      "type": "doc",
+      "collection_name": "students",
+      "target_fields": [
+        "isreadmission",
+        "readmissionby",
+        "readmissionon",
+        "last_student_id",
+        "next_student_id",
+        "admission_category_id"
+      ],
+      "knowledge_type": "value_mapping"
+    }
+  },
+  {
+    "id": "doc_students_misc_flags",
+    "text": "Business Logic: In the students collection, miscellaneous Boolean and reference fields: 'is_jodoflex_setup' = Boolean \u2014 true if the student is set up on the JodoFlex parent app; 'mentorid' = string ID of the teacher/mentor assigned to this student; 'createdby' = string user ID who created the record; 'invoicegenerated' = string flag for invoice status. Formatting: All plain strings or Boolean.",
+    "metadata": {
+      "type": "doc",
+      "collection_name": "students",
+      "target_fields": [
+        "is_jodoflex_setup",
+        "mentorid",
+        "createdby"
+      ],
+      "knowledge_type": "value_mapping"
+    }
+  },
+  {
+    "id": "doc_students_cross_collection_joins",
+    "text": "Business Logic: In the students collection, the primary join fields to other collections are: 'speno' \u2192 studentsattendancedatewisenews.AdmissionNo (attendance records), admissionconfirmations.admissionno / enrollmentno, cmsgrievances.enrollmentno, registrationdata (via admissionconfirmations.registrationid). 'studentprofileid' \u2192 admissionconfirmations.studentprofileid and admissionconfirmations.studentid. 'sectionid' and 'classid' \u2192 studentsattendancedatewisenews.sectionId and classId (note casing difference \u2014 students uses lowercase, attendance uses PascalCase). Purpose: speno is the most reliable cross-collection student identifier. Always prefer speno over enrollmentno for joins as enrollmentno is frequently empty.",
+    "metadata": {
+      "type": "doc",
+      "collection_name": "students",
+      "target_fields": [
+        "speno",
+        "studentprofileid",
+        "sectionid",
+        "classid",
+        "enrollmentno"
+      ],
+      "knowledge_type": "value_mapping"
+    }
+  },
+  {
+    "id": "doc_students_session_field",
+    "text": "Business Logic: In the students collection, the academic year is represented in two fields: 'aname' = academic year name string (e.g., '2025-26') and 'academicyearid' = numeric string ID (e.g., '19'). There is no 'sessionId' field in the students schema \u2014 use 'aname' instead for academic year filtering. Formatting: Filter as exact string match e.g., { aname: '2025-26' }.",
+    "metadata": {
+      "type": "doc",
+      "collection_name": "students",
+      "target_fields": [
+        "aname",
+        "academicyearid"
+      ],
+      "knowledge_type": "value_mapping"
+    }
+  }
+]

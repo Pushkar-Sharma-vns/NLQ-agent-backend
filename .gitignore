@@ -1,0 +1,12 @@
+venv
+data/
+lambda_function/
+data_new/
+all_logs/
+processed_output/
+__pycache__/
+python/
+
+
+*.pkl
+*.db

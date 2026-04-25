@@ -1,0 +1,52 @@
+[
+  {
+    "description": "Count total students grouped by class, sorted highest first",
+    "collection": "students",
+    "pipeline": [
+      { "$group": { "_id": "$classid", "total_students": { "$sum": 1 } } },
+      { "$sort": { "total_students": -1 } }
+    ]
+  },
+  {
+    "description": "Get all attendance records for a specific date with student name, status, and class",
+    "collection": "studentsattendancedatewisenews",
+    "pipeline": [
+      { "$match": { "Date": "15-01-2024" } },
+      { "$project": { "StudentName": 1, "Status": 1, "classSection": 1, "rollNo": 1, "_id": 0 } }
+    ]
+  },
+  {
+    "description": "Count late bus arrivals per route for a given school, sorted by most late",
+    "collection": "transportdata",
+    "pipeline": [
+      { "$match": { "inTimeDelay": "Late", "school": "KPS" } },
+      { "$group": { "_id": "$routeNo", "late_count": { "$sum": 1 } } },
+      { "$sort": { "late_count": -1 } }
+    ]
+  },
+  {
+    "description": "Get all records for the MOST RECENT date available — use when user says 'last data', 'latest', 'most recent', 'whatever is present', 'last available'. Do NOT hardcode today's date. ALWAYS sort by _id first (indexed, memory-safe) before any date parsing.",
+    "collection": "studentsattendancedatewisenews",
+    "pipeline": [
+      { "$sort": { "_id": -1 } },
+      { "$limit": 500 },
+      { "$addFields": { "parsedDate": { "$dateFromString": { "dateString": "$Date", "format": "%d-%m-%Y" } } } },
+      { "$group": { "_id": "$Date", "parsedDate": { "$first": "$parsedDate" }, "records": { "$push": "$$ROOT" } } },
+      { "$sort": { "parsedDate": -1 } },
+      { "$limit": 1 },
+      { "$unwind": "$records" },
+      { "$replaceRoot": { "newRoot": "$records" } },
+      { "$project": { "parsedDate": 0 } },
+      { "$limit": 100 }
+    ]
+  },
+  {
+    "description": "Get the most recent N records from a collection with a DD-MM-YYYY date field — use for 'latest records', 'recent entries', 'last few records'. Sort by _id first (indexed), then limit.",
+    "collection": "transportdata",
+    "pipeline": [
+      { "$sort": { "_id": -1 } },
+      { "$limit": 100 },
+      { "$project": { "_id": 0, "date": 1, "routeNo": 1, "inTimeDelay": 1 } }
+    ]
+  }
+]
